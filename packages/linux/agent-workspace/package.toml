@@ -1,0 +1,40 @@
+description = "agent-workspace-linux: background KWin desktops for agents to drive GUI apps"
+
+depends = [
+  "nodejs",
+]
+
+# Host packages the KWin backend runs. The backend calls kscreen-doctor (libkscreen),
+# which kwin pulls in only through kscreenlocker, so libkscreen is named here too.
+[targets.kwin_backend_dependencies_installed]
+sync_policy = "push-only"
+probe = "{{ PROBE_PACKAGES_INSTALLED }} kwin libkscreen kservice xorg-xwayland wl-clipboard"
+
+[targets.kwin_backend_dependencies_installed.hooks]
+pre_push = "{{ INSTALL }} kwin libkscreen kservice xorg-xwayland wl-clipboard"
+
+# Runs npm's launcher, not PATH: the wrapper below is on PATH even when the npm package
+# is missing. `--version` fails when the native binary is absent, which happens when its
+# postinstall was blocked; that postinstall runs only because ~/.npmrc (nodejs package)
+# lists this package in allow-scripts.
+[targets.agent_workspace_installed]
+sync_policy = "push-only"
+probe = 'if "$HOME/.npm/bin/agent-workspace-linux" --version >/dev/null 2>&1; then exit 100; fi; exit 0'
+
+[targets.agent_workspace_installed.hooks]
+pre_push = "{{ NPM_INSTALL }} @agent-sh/agent-workspace-linux"
+
+[targets.f_local_bin_agent_workspace_linux]
+source = "files/local/bin/agent-workspace-linux"
+path = "~/.local/bin/agent-workspace-linux"
+chmod = "755"
+
+# Workspaces default to X11 (Xvfb, no GPU) unless a call or profile picks a backend,
+# and the tool has no setting for the default. This saved profile is the KWin choice
+# agents find through profile_list.
+[targets.kwin_profile_saved]
+sync_policy = "push-only"
+probe = 'sh "$DOTMAN_PACKAGE_ROOT/scripts/kwin_profile.sh" probe'
+
+[targets.kwin_profile_saved.hooks]
+pre_push = 'sh "$DOTMAN_PACKAGE_ROOT/scripts/kwin_profile.sh" apply'

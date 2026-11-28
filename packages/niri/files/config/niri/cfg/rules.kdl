@@ -102,6 +102,13 @@ window-rule {
 }
 
 window-rule {
+    // agent-workspace-linux viewer. MCP workspace_start opens it on its own, so it must
+    // not take focus from the task at hand.
+    match app-id=r#"^agent-workspace-linux-viewer$"#
+    open-focused false
+}
+
+window-rule {
     match app-id=r#"(?i)^chrome-.*Surf%20Agent.*"#
     match app-id="surf-agent"
     open-on-workspace "stash"

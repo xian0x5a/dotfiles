@@ -1,0 +1,7 @@
+{
+  "id": "kwin",
+  "description": "GPU-accelerated KWin Wayland desktop. Prefer it over the X11 default for GUI apps.",
+  "session": {
+    "backend": "kwin"
+  }
+}

@@ -1,0 +1,8 @@
+#!/bin/sh
+# agent-workspace-linux clears DISPLAY and WAYLAND_DISPLAY before it spawns its private
+# kwin_wayland, but keeps the rest of the niri session env. QT_QPA_PLATFORMTHEME=gtk3
+# then makes KWin load the GTK theme plugin, which aborts with "cannot open display".
+# This copy sits earlier on PATH than npm's, so every caller (shell, Claude Code, agy)
+# gets the fix without per-client env, and `npm update -g` does not overwrite it.
+unset QT_QPA_PLATFORMTHEME QT_STYLE_OVERRIDE
+exec "$HOME/.npm/bin/agent-workspace-linux" "$@"
