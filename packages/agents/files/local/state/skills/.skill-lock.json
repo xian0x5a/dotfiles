@@ -192,8 +192,7 @@
       "source": "xian0x5a/reasoning-graph",
       "sourceType": "github",
       "sourceUrl": "https://github.com/xian0x5a/reasoning-graph.git",
-      "skillPath": "skills/reasoning-graph/SKILL.md",
-      "commit": "3a5826c889ea75b6bd7a1d505f932f93cbb308a5"
+      "skillPath": "skills/reasoning-graph/SKILL.md"
     },
     "marimo-pair": {
       "source": "marimo-team/marimo-pair",
@@ -217,7 +216,6 @@
       "source": "anthropics/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/anthropics/skills.git",
-      "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
       "skillPath": "skills/frontend-design/SKILL.md",
       "pluginName": "example-skills"
     }

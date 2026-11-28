@@ -8,7 +8,9 @@ depends = [
 [vars.agents]
 # Install metadata `npx skills` rewrites on every add/update; it stays
 # live-only so `npx skills update` can still compare folder hashes.
-skill_lock_live_only_selectors = ['re:^skills\..+\.(skillFolderHash|installedAt|updatedAt)$']
+# `commit` pins installs only in project `skills-lock.json`; the global lock
+# just records the installed HEAD, so syncing it would only churn.
+skill_lock_live_only_selectors = ['re:^skills\..+\.(skillFolderHash|installedAt|updatedAt|commit)$']
 
 [targets.d_agents]
 source = "files/agents"
