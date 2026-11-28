@@ -56,8 +56,9 @@ pre_push = 'sh "$DOTMAN_REPO_ROOT/scripts/manage_relative_symlink.sh" apply "~/.
 source = "files/gemini/GEMINI.md"
 path = "~/.gemini/GEMINI.md"
 
-# Points Antigravity at the agent-neutral skills; codex and pi read
-# ~/.agents/skills on their own. agy 1.5.11 rejects `~/` in this file ("must be
+# Points Antigravity at the agent-neutral skills. agy 1.5.16+ and the app
+# 2.36.0+ also read ~/.agents/skills on their own, but agy sessions started by
+# T3 Code don't (see README). agy 1.5.11 rejects `~/` in this file ("must be
 # an absolute path"), though its docs allow it, so the repo keeps `~/` and push
 # writes $HOME.
 [targets.f_gemini_config_skills_json]
