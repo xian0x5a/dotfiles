@@ -16,6 +16,7 @@ Check a change with `claude plugin validate` and `claude plugin test` on the mod
 - `ExitPlanMode` stays allowed: it is how Claude presents a plan for approval and leaves plan mode. Denying it traps a manually started plan-mode session.
 - `Artifact`, `ArtifactComments` and `ArtifactData` are denied. They publish pages to claude.ai, which this setup does not use; T3 Code renders HTML locally. A bare tool name in `deny` drops the tool's schema from the request, about 38k characters for `Artifact` alone. `skillOverrides` turns off the bundled `artifact-*` skills that only drive that tool.
 - `Workflow` is denied. It runs only on explicit opt-in, was never called in past transcripts, and loads its ~5k-character schema every turn; built-in tools cannot be made deferred. `Agent`, T3's `delegate_task` and the `delegation-orchestrator` skill cover delegation. `workflow-authoring` is off with it.
+- `agent-workspace-linux`'s workspace browser tools (`workspace_open_browser`, `workspace_browser_*`) are denied by name, which also drops their schemas. Web tasks go to the `browser` skill; the server, registered in `~/.claude.json` `mcpServers`, is for desktop GUI apps. Antigravity and pi hide the same tools.
 
 ## Skill overrides
 

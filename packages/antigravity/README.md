@@ -44,8 +44,12 @@ The CLI also reads shared permission rules from this file (`/permissions` Shared
 
 Telemetry (Settings > Account), the interface layout and the orchestrator models are set in the app's Settings panel and do not appear in this file, so they are not tracked.
 
+## MCP servers
+
+`~/.gemini/config/mcp_config.json` registers the same servers as Claude Code's `~/.claude.json`, so both agents get the same tools. A server without `tools.eager` loads its tools on demand, like Claude Code's tool search; agy lists them under `Lazy:` and writes their schemas to `~/.gemini/antigravity-cli/mcp/<server>/`. `disabledTools` hides `agent-workspace-linux`'s workspace browser (`workspace_open_browser`, `workspace_browser_*`): web tasks go to the `browser` skill, and the server is for desktop GUI apps. Claude Code hides the same tools through `permissions.deny`.
+
 ## Not ported
 
-- MCP servers and hooks: the Claude and pi configs have none.
+- Hooks: the Claude and pi configs have none.
 - Subagents: Claude's `browser-fetch` depends on Claude tool names, and agy has a built-in `/browser` subagent. The pi-format agents in `~/.agents/agents` depend on pi's model routing. agy reads its own format from `~/.gemini/config/agents/`.
 - Status line: agy's `statusLine` JSON is close to Claude's, so `statusline.js` could be shared later. agy reports effort as `model.effort` and quota as `quota.<bucket>.remaining_fraction` instead of `rate_limits`.

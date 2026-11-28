@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "agent-workspace-linux": {
+      "command": "agent-workspace-linux",
+      "args": [
+        "mcp"
+      ],
+      "disabledTools": [
+        "workspace_open_browser",
+        "workspace_browser_click",
+        "workspace_browser_navigate",
+        "workspace_browser_search_results",
+        "workspace_browser_snapshot",
+        "workspace_browser_targets"
+      ]
+    }
+  }
+}

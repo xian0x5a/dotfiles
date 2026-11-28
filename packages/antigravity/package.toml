@@ -59,6 +59,13 @@ path = "~/.gemini/config/skills.json"
 render = 'dotman rewrite home expand "$DOTMAN_REPO_PATH"'
 capture = 'dotman rewrite home collapse "$DOTMAN_LIVE_PATH"'
 
+# MCP servers for both the desktop app and agy. Without `tools.eager`, a server's tools
+# load on demand. disabledTools hides agent-workspace-linux's own browser so web
+# tasks stay with the browser skill; Claude Code denies the same tools in settings.json.
+[targets.f_gemini_config_mcp_config_json]
+source = "files/gemini/config/mcp_config.json"
+path = "~/.gemini/config/mcp_config.json"
+
 # Desktop-app settings. Capture keeps only the allowlist; render keeps all live
 # state and overlays the allowlist from the repo.
 [targets.f_gemini_config_config_json]

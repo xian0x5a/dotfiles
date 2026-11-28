@@ -1,4 +1,13 @@
 {
-  "mcpServers": {},
+  "mcpServers": {
+    "agent-workspace-linux": {
+      "type": "stdio",
+      "command": "agent-workspace-linux",
+      "args": [
+        "mcp"
+      ],
+      "env": {}
+    }
+  },
   "claudeInChromeDefaultEnabled": false
 }

@@ -15,4 +15,9 @@ use `${ENV_VAR}` references, `!command` values, or OAuth sign-in.
 - Exposure: the model reaches non-`direct` tools through `codemode` scripts or
   `tool_search`. This config enables `codemode` by default (`defaultTools`).
 
+`agent-workspace-linux` keeps the default exposure, so its tools stay out of
+the prompt until a codemode script looks them up. Its `workspace_open_browser` and
+`workspace_browser_*` tools are `hidden`: web tasks go to the `browser` skill, as
+in Claude Code (`permissions.deny`) and Antigravity (`disabledTools`).
+
 OAuth tokens (`mcp-auth.json`) and the server log (`mcp.log*`) stay untracked.

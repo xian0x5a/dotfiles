@@ -17,7 +17,13 @@
       "Artifact",
       "ArtifactComments",
       "ArtifactData",
-      "Workflow"
+      "Workflow",
+      "mcp__agent-workspace-linux__workspace_open_browser",
+      "mcp__agent-workspace-linux__workspace_browser_click",
+      "mcp__agent-workspace-linux__workspace_browser_navigate",
+      "mcp__agent-workspace-linux__workspace_browser_search_results",
+      "mcp__agent-workspace-linux__workspace_browser_snapshot",
+      "mcp__agent-workspace-linux__workspace_browser_targets"
     ],
     "defaultMode": "default"
   },

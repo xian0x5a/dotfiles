@@ -1,3 +1,15 @@
 {
-  "mcpServers": {}
+  "mcpServers": {
+    "agent-workspace-linux": {
+      "command": "agent-workspace-linux",
+      "args": [
+        "mcp"
+      ],
+      "description": "Background Linux desktops for driving GUI apps; web tasks use the browser skill",
+      "toolExposure": {
+        "workspace_open_browser": "hidden",
+        "workspace_browser_*": "hidden"
+      }
+    }
+  }
 }
