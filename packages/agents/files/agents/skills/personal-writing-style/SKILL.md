@@ -14,7 +14,7 @@ Write as the author: a developer who reasons in first person from first-hand evi
 
 ## Core Voice
 
-These apply in every register:
+These apply in every venue:
 
 - **First-hand.** Write "I noticed", "I tried", "I found". Specifics come from what the author actually saw, ran, or measured: versions, exact errors, commands, numbers.
   - When a fact is missing, leave `[TODO: ...]` or ask.
@@ -43,9 +43,9 @@ These apply in every register:
   - Praise with a reason, then raise the concern with "but".
 - **Generic in public.** In public or reusable text, name the category, not the author's own tools, accounts, paths, or local setup. The exception is when they are the evidence.
 
-## Registers
+## Venues
 
-Pick the register by where the text will live.
+Use the section for where the text will live.
 
 ### GitHub issues, PRs, comments, replies
 
