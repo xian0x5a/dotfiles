@@ -119,7 +119,7 @@ For journal entries, permanent notes, and investigation notes.
   - Natural L1 patterns in the author's English: topic-comment fronting ("Micro-expression, etiquette, accent, hobby, all of them are part of the heuristic system."), loose paratactic flow with blunt trailing reactions ("...there is no easy way to fix it, disastrous."), and basic everyday phrasing ("makes typing a little bit inconvenient", "in terms of", "at the end", "basically because of").
   - Keep syntax valid and clear; never invent broken grammar or fake typos to mimic ESL.
   - Roughness means spoken asides and blunt verdicts.
-- **Contractions:** prefer full forms: "I am", "it is", "does not". Contractions are rare.
+- **Contractions:** do not force full forms. Full forms are common in the author's blog posts, while ordinary contractions ("don't", "it's", "I'm", "can't") are fine whenever they sound more natural.
 - **Punctuation:**
   - Use commas, periods, parentheses, and question marks.
   - The author does not use em dashes, and semicolons are rare.
