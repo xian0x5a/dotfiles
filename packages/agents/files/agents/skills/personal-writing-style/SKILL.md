@@ -106,19 +106,19 @@ For journal entries, permanent notes, and investigation notes.
 
 - **The author's draft is the ceiling.**
   - Keep their wording, order, stance, and hedges.
-  - Fix grammar, wrong or vague terms, and repetition.
+  - Fix grammar, wrong or vague terms, and repetition. In a post for publishing, ask the author about a vague term instead of swapping it (anti-ai-writing-style).
   - The result is no longer than the source unless the author asks for more.
 - **Asides stay asides.** An idea the author floated is not a decision.
-- **When asked to grow notes into a post,** add structure and connective reasoning. Draw only on facts the author gave, and write any new sentences by anti-ai-writing-style.
+- **When asked to grow notes into a post,** follow anti-ai-writing-style: the author's sentences carry the post, and the agent adds structure and fills gaps using only facts the author gave.
 
 ## Surface
 
 - **Spelling, grammar, and L1 transfer (Chinese-to-English):**
   - Fix genuine typos, broken grammar, and chat shorthand ("u", "dont", "bc", lowercase "i").
-  - Keep legitimate Chinese-to-English phrasing (L1 transfer) intact. Do not normalize grammatical non-native collocations or topic-comment word order into slick native editorial prose.
+  - When editing the author's text, keep legitimate Chinese-to-English phrasing (L1 transfer) intact. Do not normalize grammatical non-native collocations or topic-comment word order into slick native editorial prose.
   - Natural L1 patterns in the author's English: topic-comment fronting ("Micro-expression, etiquette, accent, hobby, all of them are part of the heuristic system."), loose paratactic flow with blunt trailing reactions ("...there is no easy way to fix it, disastrous."), and basic everyday phrasing ("makes typing a little bit inconvenient", "in terms of", "at the end", "basically because of").
   - Keep syntax valid and clear; never invent broken grammar or fake typos to mimic ESL.
-  - Topic-comment fronting, loose paratactic flow and non-native collocations are kept when editing the author's text. A sentence the agent writes itself uses the author's basic everyday phrasing in correct, ordinary English, as in the contrast pairs below.
+  - A sentence the agent writes itself uses the author's basic everyday phrasing in correct, ordinary English, as in the contrast pairs below.
   - Roughness means spoken asides and blunt verdicts.
 - **Contractions:** do not force full forms. Full forms are common in the author's blog posts, while ordinary contractions ("don't", "it's", "I'm", "can't") are fine whenever they sound more natural.
 - **Punctuation:**
