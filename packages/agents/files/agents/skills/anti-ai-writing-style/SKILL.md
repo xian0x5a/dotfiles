@@ -1,234 +1,89 @@
 ---
 name: anti-ai-writing-style
-description: Make prose less identifiable as AI-written by grounding claims in real context, uneven human reasoning, verifiable specifics, and author-owned stakes. Use when drafting, rewriting, reviewing, or removing generic LLM tells from posts, notes, essays, comments, and social media.
+description: Make prose less identifiable as AI-written and reduce statistical detector signals by anchoring on the user's raw request, lowering clause compression, grounding claims in receipts, and running a DeepSeek rewrite pass on long-form pieces. Use when drafting, rewriting, or reviewing posts, notes, essays, comments, and social media.
 metadata:
-  version: 0.1
-  short-description: Avoid AI-coded prose tells
+  version: 0.2
+  short-description: Anti-AI prose rules and DeepSeek rewrite workflow
   audience: Writing and editing
-  scope: Style, structure, credibility, and authenticity
+  scope: Style, structure, credibility, burstiness, and rewrite workflow
 ---
 
 # Anti-AI Writing Style
 
-Name is mnemonic, not ideology. Target is AI-coded prose: generic, synthetic, unaccountable writing that reads like LLM output.
+Target two failure modes separately: **AI-coded prose** (generic, template-shaped, unaccountable writing that human readers distrust) and **model-smooth distributions** (uniform sentence length, packed multi-clause compression, and vendor token-sampling watermarks that statistical detectors like GPTZero catch).
 
-Use this skill when prose risks sounding AI-written: too polished, too balanced, too template-shaped, too generic, or too synthetic-specific.
+Make text **accountable to a real situation**, never by adding fake typos, random lowercase, or forced slang.
 
-Goal: make writing feel authored, situated, and accountable. Not by adding typos or fake mess, but by restoring real context, motive, constraints, and uneven human judgment.
+## Workflow
 
-## Core Rule
+Use the full 3-step pipeline for long-form writing (blog posts, essays, articles, newsletters). For short replies or comments (1–5 sentences), run Steps 1 and 3 inline and skip Step 2.
 
-Do not merely make text casual. LLMs can imitate casual. Instead, make text **accountable to a real situation**.
+### Step 1: Fact Draft Anchored on the User's Request (Lead Model)
 
-Prefer:
+1. Extract the **user-request seed** directly from the user's prompt and prior messages in the conversation: their exact motive, phrasing, rough causal sequence, and blunt reactions. Do not ask the user to write extra seed paragraphs; ask only if a required fact is missing.
+2. Build the draft on the **evidence ladder** below (artifacts and events before interpretation; broad claims last).
+3. Nail every number, version, link, command, quote, and privacy boundary first. Preserve the user's sequence of thought instead of forcing a textbook case-study arc.
 
-- concrete context over abstract framing
-- actual artifacts over vibes
-- owned judgment over fake neutrality
-- messy sequence over perfect case-study arc
-- specific uncertainty over generic caveats
-- author motive over audience manipulation
+Completion criterion: every claim in the draft traces to an observed artifact, verified source, or explicit user statement, and the user's real motive/sequence appears in the draft.
 
-## Common AI-Written Tells To Remove
+### Step 2: Heterogeneous Rewrite Pass (DeepSeek)
 
-### 1. Template-shaped argument
+Hand the Step 1 draft to **DeepSeek** (prefer `DeepSeek-V4.1-Flash` / `deepseek/deepseek-flash` via `delegate_task` on `pi`/`dsh`, or CLI `pi -p --model deepseek/deepseek-flash` when outside T3). Switching to a different, non-watermarked model family breaks the lead model's token distribution and strips vendor statistical watermarks (such as SynthID-Text or Claude watermarks).
 
-AI smell:
+Pass the DeepSeek rewriter:
+- the Step 1 fact draft,
+- the user's raw request phrasing (seed to keep grounded in),
+- 1–2 short excerpts of the user's own human-written posts if present in the repo (as rhythm anchors, not phrasing to copy),
+- the **Anti-Compression** and **Prose Rules** below (plus any active voice skill such as `personal-writing-style`),
+- one hard guardrail: keep every number, version, link, command, quote, and factual boundary identical; change only sentence structure, rhythm, and word choice.
 
-Hook → context → comparison → insight → caveat → call-to-action.
+If DeepSeek is unavailable in the current environment, apply the Anti-Compression and Prose Rules directly and note that the heterogeneous rewrite pass was skipped.
 
-Fix:
+Completion criterion: DeepSeek returns a full rewrite that loosens packed clauses and varies sentence/paragraph rhythm without dropping facts.
 
-Let structure follow the real thinking path. Start where the author actually noticed the thing. Preserve digressions if they carry evidence or motive. Cut performative symmetry.
+### Step 3: Fact-Check Diff (Lead Model)
 
-### 2. Synthetic specificity
+Diff the Step 2 rewrite against the Step 1 draft. Fix **only** factual drift, altered numbers, broken links, privacy leaks, or broken formatting. Leave the looser phrasing and uneven rhythm alone—do not re-polish the prose back into the lead model's smooth cadence.
 
-AI smell:
+Completion criterion: every number, command, version, link, and technical claim matches Step 1, and no re-polishing pass was applied on top.
 
-Precise numbers with no receipts: `4,200 lines`, `17 files`, `3 prompts`, `5-line fix`, `4x better`.
+## Anti-Compression & Burstiness Rules
 
-Fix:
+Modern detectors catch clean technical prose even with zero "AI slop" words when every sentence is densely packed and evenly paced.
 
-Either show the artifact or soften the number.
+- **Unpack stacked clauses:** Split sentences that combine a colon explanation, a `not X, but Y` pivot, and a trailing `while`/participle clause into two or three uneven sentences.
+  - Packed: *"Passing `--print-timeout` is a practical guard for headless swarms: it does not fix the cause, but it caps the wait and exits with code 3 while the report is already on disk."*
+  - Unpacked: *"For headless swarms, pass `--print-timeout`. It will not fix the hang, because the process is still stuck, but at least the CLI gives up with exit code 3 once the report is already written."*
+- **Vary sentence and paragraph length deliberately:** Mix short 4–7 word verdicts with longer 22–32 word spoken-cadence sentences. Let paragraph lengths stay uneven (a single-sentence paragraph next to a 4–5 sentence block).
+- **Prefer everyday phrasing over textbook precision:** Trade academic or report-style phrases (*"have no measure of run-to-run variance"*, *"practical guard"*) for how a developer talks out loud (*"I do not know if a second run would give the same score"*, *"the easiest workaround"*), while keeping technical terms exact.
+- **Avoid slogan closers:** End sections on concrete facts, next actions, or plain verdicts instead of symmetrical aphorisms (*"Readability does not save a stale answer"*, *"that gap comes from the workflow, not the model"*).
 
-Use:
+## Structural & Credibility Rules
 
-- file names
-- error messages
-- command output
-- screenshots
-- code snippets
-- commit links
-- exact prompt excerpts
-- what failed first
+Replace each AI tell with its positive target:
 
-If no receipt exists, say so. Do not launder vibes through fake precision.
-
-### 3. Credibility pre-padding
-
-AI smell:
-
-`not sponsored`, `real production code`, `I am not an expert`, `nothing exotic`, `actual use case` placed before any evidence.
-
-Fix:
-
-Earn credibility after facts. Mention constraints only when they change interpretation.
-
-Bad:
-
-`This was a real production bug, not a benchmark.`
-
-Better:
-
-`The failing test was in our billing import path, so I cared less about elegance and more about whether the model noticed the retry lifecycle.`
-
-### 4. Fake balance
-
-AI smell:
-
-Over-neat caveats that make promotional writing look neutral: `all models are good`, `not saying X is bad`, `benchmarks miss something important`.
-
-Fix:
-
-State actual preference and actual boundary.
-
-Use:
-
-`For this kind of bug, I would reach for X first. For greenfield code, I still do not know.`
-
-### 5. Generic technical abstraction
-
-AI smell:
-
-`architectural awareness`, `deep reasoning`, `async lifecycle pitfalls`, `production-grade`, `codebase understanding` with no local detail.
-
-Fix:
-
-Attach abstraction to observed behavior.
-
-Bad:
-
-`It had better architectural awareness.`
-
-Better:
-
-`It noticed the cleanup function ran before the second retry finished. The other two kept patching the null check.`
-
-### 6. Smooth paragraph cadence
-
-AI smell:
-
-Every paragraph is similar length, equally polished, and rhetorically complete.
-
-Fix:
-
-Vary rhythm naturally. Some short fragments are fine. Some long sentences can carry thought. Avoid making every paragraph land like a LinkedIn post.
-
-### 7. Engagement-bait ending
-
-AI smell:
-
-`Curious what others think`, `Has anyone else noticed this?`, `Would love data from the community` after a polished persuasive post.
-
-Fix:
-
-Ask only if there is a real missing piece. Make the ask narrow.
-
-Better:
-
-`If someone has tried Qwen on retry/state bugs specifically, I want to see the transcript. General benchmark scores are not useful for this question.`
-
-### 8. Casual veneer over robotic skeleton
-
-AI smell:
-
-Lowercase, slang, or typos placed on top of a perfect marketing/case-study structure.
-
-Fix:
-
-Do not rely on surface casualness. Change the skeleton: more real sequence, more constraints, more decisions, fewer universal claims.
-
-## Rewrite Procedure
-
-1. Identify claim being made.
-2. Ask: what would prove or falsify this claim?
-3. Add artifact, example, or constraint if available.
-4. Remove numbers that cannot be checked.
-5. Replace broad praise with observed behavior.
-6. Replace fake neutrality with actual boundary.
-7. Break template flow if it feels too neat.
-8. Cut CTA unless the author needs a specific answer.
+1. **Template arc** (`Hook → context → comparison → insight → caveat → CTA`): Follow the real sequence of what happened, what failed first, and why you tried the next thing. Cut performative symmetry.
+2. **Synthetic specificity** (unverifiable numbers like `4,200 lines`, `4x better`): Back numbers with receipts (file names, commands, exact errors, outputs, commit hashes, links), or soften/drop numbers that have no receipt.
+3. **Credibility pre-padding** (`not sponsored`, `real production code`, `actual use case` before evidence): Earn trust through concrete details first; state constraints only when they change how to read the result.
+4. **Fake balance** (`all models are good`, `not saying X is bad`): State the actual preference and the exact boundary where you still do not know.
+5. **Generic abstraction** (`architectural awareness`, `deep reasoning`, `production-grade`): Name the concrete behavior observed (*"it noticed cleanup ran before the second retry finished"*).
+6. **Engagement-bait endings** (`Curious what others think`, `Has anyone else noticed this?`): Stop at the conclusion or ask one narrow question only if you genuinely need a specific answer.
+7. **Casual veneer on a robotic skeleton:** Change the skeleton (real sequence, real stakes, real constraints) instead of sprinkling slang or fake typos on top.
 
 ## Evidence Ladder
 
-Prefer higher-rung evidence.
+Start as high on the ladder as the material allows; avoid opening on rung 5 without lower-rung support.
 
-1. direct artifact: code, diff, prompt, output, log, screenshot
-2. concrete event: when, where, what failed, what changed
-3. observed behavior: what the tool/person did differently
-4. interpretation: why that difference mattered
-5. broad claim: only after enough lower-rung support
+1. **Direct artifact:** code, diff, prompt, command, output, log, screenshot, link
+2. **Concrete event:** when, where, what broke, what changed
+3. **Observed behavior:** what the tool or person actually did differently
+4. **Interpretation:** why that difference mattered for the decision
+5. **Broad claim:** scoped strictly to what rungs 1–4 support
 
-Do not start at rung 5.
+## Before / After
 
-## Humanizing Without Faking
-
-Good human signals:
-
-- real motive: why author cared
-- real constraint: time, context, cost, risk
-- real uncertainty: exact thing not known
-- real preference: what author would do next
-- real artifact: something inspectable
-- real sequence: what happened first, second, then after
-
-Bad human signals:
-
-- fake typos
-- random lowercase
-- forced slang
-- performative vulnerability
-- invented numbers
-- invented skepticism
-
-## Before / After Pattern
-
-AI-coded:
-
+**AI-coded:**
 `I tested three models on a real production bug. Model A showed much better architectural awareness and solved it in three messages. This made me realize benchmarks do not capture codebase reasoning.`
 
-Less AI-coded:
-
-`I ran the models against a retry bug in our import worker. The important clue was not another null check. Cleanup was running before the second retry finished. Two models missed that and kept patching guards. DeepSeek pointed at the lifecycle first. That is the difference I care about, not the benchmark score.`
-
-This version is not trying to be prettier. It is more accountable: specific failure, observed model behavior, and narrower claim.
-
-## Review Checklist
-
-Flag text if it has:
-
-- polished case-study arc
-- precise but unverifiable numbers
-- trust-building disclaimer before evidence
-- generic technical praise
-- balanced caveat that protects a promotional claim
-- repeated paragraph rhythm
-- broad conclusion from one anecdote
-- CTA that exists only to drive engagement
-- casual wording but corporate skeleton
-
-Fix by adding receipts, narrowing claims, showing sequence, and owning the author viewpoint.
-
-## Default Editing Bias
-
-When in doubt:
-
-- narrower claim
-- more artifact
-- less polish
-- less symmetry
-- fewer abstractions
-- more author stake
-- stronger boundary conditions
-- no fake numbers
-- no fake neutrality
+**Grounded and unpacked:**
+`I ran the models against a retry bug in our import worker. The real clue was not another null check. Cleanup was running before the second retry finished. Two models kept patching guards, while DeepSeek pointed at the lifecycle first. That is what I actually care about, not the benchmark score.`
