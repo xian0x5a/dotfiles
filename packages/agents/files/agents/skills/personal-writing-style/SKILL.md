@@ -2,7 +2,7 @@
 name: personal-writing-style
 description: Write or edit text in the author's own voice. Covers GitHub issues, PRs, comments, and replies; notes; blog posts; and cleanups of the author's own drafts. It is for text people read. Agent-facing docs such as skills, agent instructions, and prompts are out of scope.
 metadata:
-  version: 3.1
+  version: 3.2
   short-description: Author voice definition
   audience: General authoring
   scope: Writing voice conventions
@@ -109,7 +109,7 @@ For journal entries, permanent notes, and investigation notes.
   - Fix grammar, wrong or vague terms, and repetition.
   - The result is no longer than the source unless the author asks for more.
 - **Asides stay asides.** An idea the author floated is not a decision.
-- **When asked to grow notes into a post,** add structure and connective reasoning. Draw only on facts the author gave.
+- **When asked to grow notes into a post,** add structure and connective reasoning. Draw only on facts the author gave, and write any new sentences by anti-ai-writing-style.
 
 ## Surface
 
@@ -118,6 +118,7 @@ For journal entries, permanent notes, and investigation notes.
   - Keep legitimate Chinese-to-English phrasing (L1 transfer) intact. Do not normalize grammatical non-native collocations or topic-comment word order into slick native editorial prose.
   - Natural L1 patterns in the author's English: topic-comment fronting ("Micro-expression, etiquette, accent, hobby, all of them are part of the heuristic system."), loose paratactic flow with blunt trailing reactions ("...there is no easy way to fix it, disastrous."), and basic everyday phrasing ("makes typing a little bit inconvenient", "in terms of", "at the end", "basically because of").
   - Keep syntax valid and clear; never invent broken grammar or fake typos to mimic ESL.
+  - Topic-comment fronting, loose paratactic flow and non-native collocations are kept when editing the author's text. A sentence the agent writes itself uses the author's basic everyday phrasing in correct, ordinary English, as in the contrast pairs below.
   - Roughness means spoken asides and blunt verdicts.
 - **Contractions:** do not force full forms. Full forms are common in the author's blog posts, while ordinary contractions ("don't", "it's", "I'm", "can't") are fine whenever they sound more natural.
 - **Punctuation:**
@@ -141,3 +142,20 @@ These are the author's public posts, lightly edited for grammar. Match their siz
 - **Blog topic-comment & pivots (2021):** "Micro-expression, etiquette, accent, hobby, all of them are part of the heuristic system. And Vim is the symbol of senior tech lead in this heuristic system. ... As a result, I decide to buy a 9-key auxiliary keyboard."
 - **Essay verdict:** "When we talk about big O notation, we mean a large amount of input data. But in the frontend world, how much data can you fit into one page? Not much."
 - **Essay deflation:** "The problem is solved. In short, all of the above is BS, just call me whatever you like."
+
+### Contrast pairs
+
+The same facts, phrased the typical AI way and the way the author phrased them in a blog post (grammar fixed): the author picks the plain everyday verb and the simpler structure. anti-ai-writing-style puts these pairs in the writer's prompt.
+
+- AI: "After studying the stats it collected, I quickly settled on the face hunter deck and used it to climb from rank 25 up to rank 1."
+  Author: "By analysing these data, I soon targeted a deck called Face Hunter to level up my rank tier from 25 to 1."
+- AI: "The drawback of this solution is that developers are sometimes not allowed to alter the current API, and changing an API that has already been deployed may carry a very high development cost."
+  Author: "However, sometimes developers have no permission to modify the existing API, and the development cost of changing an existing API might be very high."
+- AI: "The time complexity of the naive method is determined by the number of nodes in the binary branch tree derived from the problem, so it is O(2^n)."
+  Author: "The time complexity of the naive method depends on the number of nodes we can find from the binary branch tree inferred from the problem, so the time complexity is O(2^n)."
+- AI: "Johnny is not my actual given name but an alias I use for coffee orders or takeout, a practical fallback for when a waitress struggles to say my real one."
+  Author: "Johnny is not my real name, but it is a name I would use when ordering a coffee or takeout, when the waitress has a hard time calling my real name."
+- AI: "Every time I edited a template and wanted to see the result, I was forced to also tweak the backend server and the view model, which meant annoying knock-on edits for even the smallest change."
+  Author: "If I made some changes on the template side and I wanted to see the change, I had to adjust my backend server and the view model for the change."
+- AI: "Notion also lacks end-to-end encryption, which makes it a weak choice for privacy-focused people, though I think typical users won't mind much."
+  Author: "If you are serious about data privacy, then Notion might not be a good choice either, because there is no end-to-end encryption, though that is not a big deal to normal users."
