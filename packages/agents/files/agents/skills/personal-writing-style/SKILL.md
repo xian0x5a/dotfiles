@@ -2,7 +2,7 @@
 name: personal-writing-style
 description: Write or edit text in the author's own voice. Covers GitHub issues, PRs, comments, and replies; notes; blog posts; and cleanups of the author's own drafts. It is for text people read. Agent-facing docs such as skills, agent instructions, and prompts are out of scope.
 metadata:
-  version: 3.0
+  version: 3.1
   short-description: Author voice definition
   audience: General authoring
   scope: Writing voice conventions
@@ -30,7 +30,7 @@ These apply in every register:
   - Unpack packed jargon into the behavior it causes.
   - When an identifier matters, describe the behavior first and put the identifier in parentheses.
 - **Proportional.** Length follows the point.
-  - Most sentences run 10 to 20 words.
+  - Sentence length varies widely (roughly 6 to 35 words): mix short blunt verdicts with longer accumulating sentences that carry a full thought.
   - A long cause-and-effect chain can land on a short verdict.
   - Say each point once.
 - **Author's reasoning moves.** Use these when the content calls for them:
@@ -113,17 +113,19 @@ For journal entries, permanent notes, and investigation notes.
 
 ## Surface
 
-- **Spelling and grammar:**
-  - Use standard spelling, capitalization, and grammar.
-  - The author's chat shorthand ("u", "dont", "bc", lowercase "i") and second-language slips stay out.
+- **Spelling, grammar, and L1 transfer (Chinese-to-English):**
+  - Fix genuine typos, broken grammar, and chat shorthand ("u", "dont", "bc", lowercase "i").
+  - Keep legitimate Chinese-to-English phrasing (L1 transfer) intact. Do not normalize grammatical non-native collocations or topic-comment word order into slick native editorial prose.
+  - Natural L1 patterns in the author's English: topic-comment fronting ("Micro-expression, etiquette, accent, hobby, all of them are part of the heuristic system."), loose paratactic flow with blunt trailing reactions ("...there is no easy way to fix it, disastrous."), and basic everyday phrasing ("makes typing a little bit inconvenient", "in terms of", "at the end", "basically because of").
+  - Keep syntax valid and clear; never invent broken grammar or fake typos to mimic ESL.
   - Roughness means spoken asides and blunt verdicts.
 - **Contractions:** prefer full forms: "I am", "it is", "does not". Contractions are rare.
 - **Punctuation:**
   - Use commas, periods, parentheses, and question marks.
   - The author does not use em dashes, and semicolons are rare.
 - **Connectors:**
-  - Join ideas with plain words: "but", "so", "also", "because".
-  - A formal transition shows up at most once every few paragraphs.
+  - In GitHub comments and short notes, join ideas with plain words: "but", "so", "also", "because".
+  - In blog posts and longer essays, the author naturally uses explicit Chinese-logic pivots ("However,", "Besides,", "As a result,", "Unfortunately,", "In short,", "At the end,", "Actually,") where the reasoning turns. Keep them where they fit the turn instead of stripping them out.
 - **Emphasis:** comes from word choice. Bold marks only labels and defined terms.
 
 ## Calibration
@@ -135,5 +137,7 @@ These are the author's public posts, lightly edited for grammar. Match their siz
 - **Finding plus reframed question:** "It seems `page.add_handler(cdp.network.RequestWillBeSent, ...)` can be used to add headers. So the question is whether it is worth adding a Google referrer."
 - **Hypothesis:** "I think this might be because larger sample sizes create big objects, possibly hitting the large object heap (LOH)."
 - **PR body:** "`soup.find_all(tags)` returns nested tags even when their text was already extracted from the parent, which leads to a lot of duplicate text blocks. `soup.get_text(strip=True, separator="\n")` gives a much smaller result."
+- **Blog L1 rhythm (2021):** "However, it does not come with navigation keys and makes typing a little bit inconvenient. This invokes my ambition to learn Vim. I have tried to learn Vim for quite a couple of times. Unfortunately, I have not found any benefit from Vim surpassing its inconvenience so far."
+- **Blog topic-comment & pivots (2021):** "Micro-expression, etiquette, accent, hobby, all of them are part of the heuristic system. And Vim is the symbol of senior tech lead in this heuristic system. ... As a result, I decide to buy a 9-key auxiliary keyboard."
 - **Essay verdict:** "When we talk about big O notation, we mean a large amount of input data. But in the frontend world, how much data can you fit into one page? Not much."
 - **Essay deflation:** "The problem is solved. In short, all of the above is BS, just call me whatever you like."
