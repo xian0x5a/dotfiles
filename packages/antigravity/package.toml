@@ -49,13 +49,6 @@ probe = 'sh "$DOTMAN_REPO_ROOT/scripts/manage_relative_symlink.sh" probe "~/.gem
 [targets.antigravity_global_instructions.hooks]
 pre_push = 'sh "$DOTMAN_REPO_ROOT/scripts/manage_relative_symlink.sh" apply "~/.gemini/AGENTS.md" "~/.agents/AGENTS.md"'
 
-# agy-only rules; AGENTS.md is shared with every agent. They go here rather
-# than in ~/.gemini/config/rules/ because T3 Code runs agy from its own
-# GEMINI_HOME and links only AGENTS.md, GEMINI.md and skills from ~/.gemini.
-[targets.f_gemini_gemini_md]
-source = "files/gemini/GEMINI.md"
-path = "~/.gemini/GEMINI.md"
-
 # Points Antigravity at the agent-neutral skills. agy 1.5.16+ and the app
 # 2.36.0+ also read ~/.agents/skills on their own, but agy sessions started by
 # T3 Code don't (see README). agy 1.5.11 rejects `~/` in this file ("must be

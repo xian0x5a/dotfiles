@@ -17,7 +17,7 @@ Both apps are installed once and then update themselves.
 ## Instructions and skills
 
 - `~/.gemini/AGENTS.md` links to `~/.agents/AGENTS.md`, like the other agents. agy loads it as an always-on global rule.
-- `~/.gemini/GEMINI.md` holds rules for agy alone; agy loads it as an always-on global rule too. Today it tells agy not to spawn custom agents through its tools, because they cost 4x (see [Not ported](#not-ported)). The rule treats every agent that isn't built in as custom, `define_subagent` ones included, because Google could start billing those at 4x in a silent update. Rules go here rather than in `~/.gemini/config/rules/` because T3 Code runs agy from its own `GEMINI_HOME` and links only `AGENTS.md`, `GEMINI.md` and skills from `~/.gemini`.
+- No agy-only rules are needed today. If one is, put it in `~/.gemini/GEMINI.md`, which agy also loads as an always-on global rule, rather than in `~/.gemini/config/rules/`: T3 Code runs agy from its own `GEMINI_HOME` and links only `AGENTS.md`, `GEMINI.md` and skills from `~/.gemini`.
 - Skills come from `~/.agents/skills` through `~/.gemini/config/skills.json`, so new skills need no push. The agy CLI (since 1.5.16) and the desktop app (since 2.36.0) also find `~/.agents/skills` on their own, but agy sessions started by T3 Code do not, so the file stays. Measured with T3 Code's own agy 1.5.18: with the file moved aside, `agy -p /skills` still listed every shared skill, while a T3 Code session kept only the skills symlinked into `~/.gemini/config/skills/`.
 - agy 1.5.11 handles `skills.json` paths differently depending on where the file lives:
   - In the global `~/.gemini/config/skills.json`, the path must be absolute. agy rejects `~/` there ("must be an absolute path"), even though its docs allow it. The repo keeps `~/`, and the `render`/`capture` home-path rewrite writes `$HOME` on push.
@@ -52,5 +52,5 @@ Telemetry (Settings > Account), the interface layout and the orchestrator models
 ## Not ported
 
 - Hooks: the Claude and pi configs have none.
-- Subagents: Claude's `browser-fetch` depends on Claude tool names, and agy has a built-in `/browser` subagent. The pi-format agents in `~/.agents/agents` depend on pi's model routing. agy reads its own format from `~/.gemini/config/agents/`, but since agy 1.5.17 it bills custom agents at about 4x the quota per token: agents from `.agents/agents/`, `~/.gemini/config/agents/` and plugins, and the subagents they start. Google confirmed this is intended on [antigravity-cli#1890](https://github.com/google-antigravity/antigravity-cli/issues/1890). Built-in subagents and ones made with `define_subagent` keep the normal rate (checked on agy 1.5.19, 2026-11-28).
+- Subagents: Claude's `browser-fetch` depends on Claude tool names, and agy has a built-in `/browser` subagent. The pi-format agents in `~/.agents/agents` depend on pi's model routing, and agy reads its own format from `~/.gemini/config/agents/`.
 - Status line: agy's `statusLine` JSON is close to Claude's, so `statusline.js` could be shared later. agy reports effort as `model.effort` and quota as `quota.<bucket>.remaining_fraction` instead of `rate_limits`.
