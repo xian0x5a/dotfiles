@@ -12,3 +12,7 @@
   config:
     # compaction-basic only accepts a window fraction; 0.33 of a 1M-token window triggers at about 330k tokens.
     thresholdRatio: 0.33
+# Opts out of exporting Session logs to DeepSeek after feedback. Patched here rather than via
+# DSH_TELEMETRY_DISABLED because the application-menu launch does not inherit the shell environment.
+- id: session-telemetry-otel
+  disabled: true

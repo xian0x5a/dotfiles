@@ -12,6 +12,8 @@ DSH 0.2 composes every profile from its bundles, then the profile's own `~/.dsh/
 
 The home patch also sets `compaction-basic` `thresholdRatio: 0.33`, so automatic compaction starts at about 330k tokens on 1M-token models instead of the default 0.8. It takes effect only in the `acp` profile that T3 Code launches. In `web` and `dsh-tui` that top-level row stays disabled, and each agent preset mounts its own copy that a patch cannot address without restating the whole preset, so those presets keep the default. DSH's ACP adapter does not advertise commands, so T3 shows no manual compact action; automatic compaction still runs.
 
+The home patch disables the `session-telemetry-otel` row in every profile, so DSH never exports a Session-log prefix to DeepSeek's collector, even after `/feedback` or message feedback. Upstream's `DSH_TELEMETRY_DISABLED` env switch applies the same patch at boot, but the application-menu launch does not inherit the shell environment, so the package disables the row directly. The Desktop-only product analytics rows stay inactive because no `desktop` profile runs here. DeepSeek provider requests still carry the anonymous `x-deepseek-harness-user-id` header; that is request metadata, not telemetry, and only reaches the DeepSeek provider.
+
 The tracked `opencode-go` route serves the OpenCode Go subscription from dsh's installed pi-ai catalog, so its models and their mixed wire protocols follow the installed dsh release. It reads the `OPENCODE_API_KEY` credential reference.
 
 DSH 0.2 imports a leftover `~/.dsh/settings.yaml` once into the active profile and renames it to `settings.yaml.imported`; this package no longer writes that file.
