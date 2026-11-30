@@ -8,11 +8,12 @@ Heuristic reference for routing each subagent by role to a model tier and effort
 | Implementation or tests: instructions/plan cover it, or gaps are routine | standard | `medium`      |
 | Implementation where gaps need expertise and errors may pass tests       | frontier | `high`        |
 | Code review                                                              | frontier | `high`        |
-| Final review of high-stakes changes; debugging without a lead            | apex     | `high`        |
-| Advisor: second opinion on a decision                                    | apex     | `high` and up |
+| Debugging without a lead                                                 | apex     | `high`        |
+| Final review of high-stakes changes                                      | apex     | `xhigh`       |
+| Advisor: second opinion on a decision                                    | apex     | `xhigh`       |
 
 - Give review a tier at or above the implementation it checks: implementer mistakes get caught downstream, a reviewer's miss ships silently.
-- Advisor and final review buy an independent read: prefer a model that differs from the parent's. Keep an advisor exchange short: a question in, an answer back.
+- Advisor and final review buy an independent read: prefer a model that differs from the parent's. Both start at `xhigh`: their misses ship silently, so no failure triggers the retry below. Keep an advisor exchange short: a question in, an answer back.
 - ML implementation and research (training, model design, experiments): prefer a non-Anthropic model that meets the tier; if an Anthropic model does it, prefer a non-Anthropic reviewer that meets the review tier.
 - Running a smaller tier than listed: only a `⁺` model, with effort raised one level.
 - Retry after a failure: first give the subagent a way to check its own work (a test, a build, a script) if it had none. Then one step up: raise effort while below `high`, otherwise move up a tier and drop effort one level. Effort buys more thought, a tier buys knowledge and skill: when the failure shows the model lacked those, move up a tier directly. Effort above `high` is the last resort, once apex at `high` has failed.
