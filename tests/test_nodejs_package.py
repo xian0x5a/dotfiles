@@ -12,7 +12,7 @@ NODEJS_SCRIPTS = REPO_ROOT / "packages/nodejs/scripts"
 CORE_ENV_PATH = REPO_ROOT / "packages/shell/files/env.core.sh"
 
 # The install scripts our globally installed tools need, named in files/npmrc.
-ALLOW_SCRIPTS = "@waishnav/devspace,better-sqlite3,node-pty"
+ALLOW_SCRIPTS = "@agent-sh/agent-workspace-linux,node-pty"
 
 
 def test_nodejs_package_installs_pnpm_with_each_os_node_toolchain() -> None:
@@ -160,8 +160,8 @@ def test_npmrc_allows_the_install_scripts_our_global_tools_need() -> None:
     npmrc = (REPO_ROOT / "packages/nodejs/files/npmrc").read_text(encoding="utf-8")
 
     # npm 12 blocks dependency install scripts unless they are named, and it exits 0
-    # either way, so a global install of DevSpace otherwise leaves better-sqlite3 with
-    # no binding at all. The flag form is not an alternative: npm rejects
+    # either way, so a global install whose native dependency has no matching prebuild
+    # otherwise leaves it with no binding at all. The flag form is not an alternative: npm rejects
     # --allow-scripts in project-scoped installs.
     assert f"allow-scripts={ALLOW_SCRIPTS}" in npmrc
 

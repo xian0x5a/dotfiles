@@ -34,7 +34,7 @@ shell.
 Native bindings are compiled for one node ABI (`NODE_MODULE_VERSION`), and the
 global prefix is shared by every node here, so the node that installs a package
 and the node that runs it must agree. Moving the system node to another major version
-invalidates all of them at once — `better-sqlite3` and `node-pty` among them.
+invalidates all of them at once — `node-pty` among them.
 
 `npm_globals_match_node_abi` compares the running node's ABI with the one recorded
 in `~/.local/state/dotfiles/nodejs/npm-globals-abi` and runs `npm rebuild -g` when

@@ -3,9 +3,9 @@ cache=${HOME}/.npm/cache
 
 # npm 12 blocks dependency install scripts unless the package is named, and a global
 # install has no project package.json to record an approval in. These are the ones our
-# globally installed tools need: better-sqlite3 is DevSpace's state store, node-pty is
-# its terminal sessions, and DevSpace's own postinstall chmods node-pty's spawn-helper
-# on macOS only. agent-workspace-linux's postinstall downloads its prebuilt binary and
-# checks its sha256. Everything else stays blocked, which is the point. The flag form
+# globally installed tools need: node-pty is a native dependency of the DeepSeek
+# harness (dsh), and its install script builds the binding when no prebuild matches.
+# agent-workspace-linux's postinstall downloads its prebuilt binary and checks its
+# sha256. Everything else stays blocked, which is the point. The flag form
 # (--allow-scripts) is not an alternative: npm rejects it in project-scoped installs.
-allow-scripts=@agent-sh/agent-workspace-linux,@waishnav/devspace,better-sqlite3,node-pty
+allow-scripts=@agent-sh/agent-workspace-linux,node-pty

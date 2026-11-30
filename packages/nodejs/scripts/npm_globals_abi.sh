@@ -42,8 +42,8 @@ if [ "${action}" = "probe" ]; then
 fi
 
 # npm exits 0 even when it skips install scripts, and a skipped install script leaves
-# a native binding missing rather than stale — which is how DevSpace ended up with no
-# better_sqlite3.node at all while the rebuild reported success. The allowlist lives
+# a native binding missing rather than stale: the package then has no .node file at
+# all while the rebuild reports success. The allowlist lives
 # in ~/.npmrc (see files/npmrc); surface it here if npm still skipped something.
 if ! rebuild_output="$(npm rebuild -g 2>&1)"; then
   printf '%s\n' "${rebuild_output}" >&2
