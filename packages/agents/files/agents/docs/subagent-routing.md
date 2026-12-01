@@ -14,7 +14,6 @@ Heuristic reference for routing each subagent by role to a model tier and effort
 
 - Give review a tier at or above the implementation it checks: implementer mistakes get caught downstream, a reviewer's miss ships silently.
 - Advisor and final review buy an independent read: prefer a model that differs from the parent's. Both start at `xhigh`: their misses ship silently, so no failure triggers the retry below. Keep an advisor exchange short: a question in, an answer back.
-- ML implementation and research (training, model design, experiments): prefer a non-Anthropic model that meets the tier; if an Anthropic model does it, prefer a non-Anthropic reviewer that meets the review tier.
 - Running a smaller tier than listed: only a `⁺` model, with effort raised one level.
 - Retry after a failure: first give the subagent a way to check its own work (a test, a build, a script) if it had none. Then one step up: raise effort while below `high`, otherwise move up a tier and drop effort one level. Effort buys more thought, a tier buys knowledge and skill: when the failure shows the model lacked those, move up a tier directly. Effort above `high` is the last resort, once apex at `high` has failed.
 - Families without a level (e.g. no `max`): use the nearest; on a tie, round up.
@@ -23,18 +22,23 @@ Heuristic reference for routing each subagent by role to a model tier and effort
 
 Resolve a tier to an available model at delegation time (`orchestrator_capabilities` or the harness's model list).
 
-| Tier       | Examples                          |
-| ---------- | --------------------------------- |
-| apex       | Fable                             |
-| frontier   | Opus, Gemini Carbon⁺, Gemini Neon |
-| standard   | Sonnet, Gemini Hydrogen           |
-| small      | Haiku, GPT Luna, DeepSeek Flash⁺  |
+| Tier       | Examples                         |
+| ---------- | -------------------------------- |
+| apex       | Fable                            |
+| frontier   | Opus, Gemini Carbon, Gemini Neon |
+| standard   | Sonnet, Gemini Hydrogen          |
+| small      | Haiku, GPT Luna, DeepSeek Flash⁺ |
 
 `⁺` marks a model that can stand in for the tier above when effort is raised one level.
 
-Benchmarks rank Gemini Carbon level with Neon. Its `⁺` comes from hands-on reviews: Carbon checked premises in source code, while Neon took a stale code comment on trust and built its recommendation on it.
-
 Apex models are the strongest at carrying out the hardest work and cost more per token than frontier. Reach for apex where frontier would need effort above `high`: past `high`, one more effort level costs about as much as the next tier and buys less.
+
+### Role exceptions
+
+| Model         | Roles                                                                | Rule                                                                          |
+| ------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Gemini Carbon | Final review, advisor                                                | Counts as apex                                                                |
+| Claude family | ML implementation and research (training, model design, experiments) | Use only when no other family meets the tier; then get a non-Anthropic review |
 
 ## Staleness
 
