@@ -1,5 +1,38 @@
-description = "Linux NetworkManager defaults"
+description = "Linux networking, DNS resolver, and kernel sysctl defaults"
 
 [targets.f_etc_networkmanager_conf_d_wake_on_lan_conf]
 source = "files/etc/NetworkManager/conf.d/wake-on-lan.conf"
 path = "/etc/NetworkManager/conf.d/wake-on-lan.conf"
+
+[targets.f_etc_systemd_resolved_conf_d_10_network_conf]
+source = "files/etc/systemd/resolved.conf.d/10-network.conf"
+path = "/etc/systemd/resolved.conf.d/10-network.conf"
+
+[targets.f_etc_systemd_resolved_conf_d_10_network_conf.hooks]
+post_push = [
+  '[ ! -d /run/systemd/system ] || ! systemctl --quiet is-active systemd-resolved.service || sudo systemctl restart systemd-resolved.service',
+]
+
+# NetworkManager switches to systemd-resolved automatically once /etc/resolv.conf
+# points at the stub symlink. Modeling enablement + symlink as a probe target keeps
+# chroot/offline pushes safe (no broken 127.0.0.53 stub) and avoids run_noop hooks.
+# After the symlink, restart resolved: it keeps the nameservers it imported from
+# NM's old /etc/resolv.conf as Global DNS. Reload (not restart) NM: a reload
+# re-detects the resolv.conf mode without bouncing connections or VPNs.
+[targets.systemd_resolved_active]
+sync_policy = "push-only"
+probe = 'if [ ! -d /run/systemd/system ]; then exit 100; fi; if systemctl --quiet is-enabled systemd-resolved.service && systemctl --quiet is-active systemd-resolved.service && [ "$(readlink /etc/resolv.conf 2>/dev/null)" = /run/systemd/resolve/stub-resolv.conf ]; then exit 100; fi; exit 0'
+
+[targets.systemd_resolved_active.hooks]
+pre_push = [
+  '[ ! -d /run/systemd/system ] || ( {{ ENSURE_SYSTEMD }} system systemd-resolved.service && [ -r /run/systemd/resolve/stub-resolv.conf ] && sudo ln -sf /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf && sudo systemctl restart systemd-resolved.service && ( ! systemctl --quiet is-active NetworkManager.service || sudo systemctl reload NetworkManager.service ) )',
+]
+
+[targets.f_etc_sysctl_d_99_network_tuning_conf]
+source = "files/etc/sysctl.d/99-network-tuning.conf"
+path = "/etc/sysctl.d/99-network-tuning.conf"
+
+[targets.f_etc_sysctl_d_99_network_tuning_conf.hooks]
+post_push = [
+  '[ ! -d /run/systemd/system ] || sudo sysctl --system',
+]
