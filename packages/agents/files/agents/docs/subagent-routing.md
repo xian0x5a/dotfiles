@@ -35,10 +35,8 @@ Apex models are the strongest at carrying out the hardest work and cost more per
 
 ### Role exceptions
 
-| Model         | Roles                                                                | Rule                                                                          |
-| ------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Gemini Carbon | Final review, advisor                                                | Counts as apex                                                                |
-| Claude family | ML implementation and research (training, model design, experiments) | Use only when no other family meets the tier; then get a non-Anthropic review |
+- Gemini Carbon counts as apex for final review and advisor.
+- Claude family in ML implementation and research (training, model design, experiments): use only when no other family meets the tier, then get a non-Anthropic review.
 
 ## Staleness
 
