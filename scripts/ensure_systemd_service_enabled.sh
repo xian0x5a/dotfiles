@@ -17,6 +17,15 @@ unit_name="$2"
 
 sudo_command=(sudo)
 
+# systemd's "booted with systemd" marker (sd_booted(3)); absent in a chroot or other offline
+# root. There online-only verbs (show, daemon-reload, start) are ignored with exit 0 (chroot)
+# or fail (no systemd), while is-enabled and enable act on unit files directly.
+systemd_run_dir="${SYSTEMD_RUN_DIR:-/run/systemd/system}"
+systemd_running=false
+if [[ -d "${systemd_run_dir}" ]]; then
+  systemd_running=true
+fi
+
 systemctl_query_command=()
 systemctl_enable_command=()
 systemctl_start_command=()
@@ -56,6 +65,10 @@ case "${scope}" in
 esac
 
 start_unit() {
+  if [[ "${systemd_running}" != "true" ]]; then
+    echo "Not starting ${unit_name}: systemd is not running in this root." >&2
+    return 0
+  fi
   # Starting a unit pulls in its BindsTo= units. When one is inactive (for example
   # niri.service while another compositor runs the session), leave the unit enabled but
   # stopped; it starts with that unit via WantedBy= instead.
@@ -69,12 +82,19 @@ start_unit() {
   "${systemctl_start_command[@]}"
 }
 
-if [[ "${reload_before_precheck}" == "true" ]] && ! "${systemctl_query_command[@]}" daemon-reload >/dev/null 2>&1; then
+if [[ "${systemd_running}" == "true" && "${reload_before_precheck}" == "true" ]] \
+  && ! "${systemctl_query_command[@]}" daemon-reload >/dev/null 2>&1; then
   echo "${manager_unreachable_message}" >&2
   exit 0
 fi
 
-if "${systemctl_query_command[@]}" --quiet is-enabled "${unit_name}" >/dev/null 2>&1; then
+# is-enabled reads unit files, so unlike `show` it also answers in an offline root, and it
+# resolves template instances (getty@tty1.service) to their template unit file.
+readonly unit_file_not_found_status=4 # systemctl(1), is-enabled: "not-found"
+enablement_status=0
+"${systemctl_query_command[@]}" --quiet is-enabled "${unit_name}" >/dev/null 2>&1 || enablement_status=$?
+
+if [[ ${enablement_status} -eq 0 ]]; then
   echo "${unit_name} is already enabled."
   if [[ "${auto_start}" == "true" ]]; then
     start_unit
@@ -82,12 +102,12 @@ if "${systemctl_query_command[@]}" --quiet is-enabled "${unit_name}" >/dev/null 
   exit 0
 fi
 
-if ! "${systemctl_query_command[@]}" show --property=FragmentPath --value "${unit_name}" | grep -q .; then
+if [[ ${enablement_status} -eq ${unit_file_not_found_status} ]]; then
   echo "${unit_unavailable_message}" >&2
   exit 0
 fi
 
-if [[ "${reload_before_precheck}" != "true" ]]; then
+if [[ "${systemd_running}" == "true" && "${reload_before_precheck}" != "true" ]]; then
   if [[ ${EUID} -eq 0 ]]; then
     if ! systemctl daemon-reload >/dev/null 2>&1; then
       echo "${manager_unreachable_message}" >&2
