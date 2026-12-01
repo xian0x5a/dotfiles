@@ -23,14 +23,16 @@ Heuristic reference for routing each subagent by role to a model tier and effort
 
 Resolve a tier to an available model at delegation time (`orchestrator_capabilities` or the harness's model list).
 
-| Tier       | Examples                         |
-| ---------- | -------------------------------- |
-| apex       | Fable                            |
-| frontier   | Opus, Gemini Neon⁺               |
-| standard   | Sonnet, Gemini Hydrogen          |
-| small      | Haiku, GPT Luna, DeepSeek Flash⁺ |
+| Tier       | Examples                          |
+| ---------- | --------------------------------- |
+| apex       | Fable                             |
+| frontier   | Opus, Gemini Carbon⁺, Gemini Neon |
+| standard   | Sonnet, Gemini Hydrogen           |
+| small      | Haiku, GPT Luna, DeepSeek Flash⁺  |
 
 `⁺` marks a model that can stand in for the tier above when effort is raised one level.
+
+Benchmarks rank Gemini Carbon level with Neon. Its `⁺` comes from hands-on reviews: Carbon checked premises in source code, while Neon took a stale code comment on trust and built its recommendation on it.
 
 Apex models are the strongest at carrying out the hardest work and cost more per token than frontier. Reach for apex where frontier would need effort above `high`: past `high`, one more effort level costs about as much as the next tier and buys less.
 
