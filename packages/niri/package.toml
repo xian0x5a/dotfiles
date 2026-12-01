@@ -62,10 +62,10 @@ pre_push = "{{ INSTALL }} bibata-cursor-theme-bin papirus-icon-theme adw-gtk-the
 
 [targets.nautilus_support_installed]
 sync_policy = "push-only"
-probe = "{{ PROBE_PACKAGES_INSTALLED }} ffmpegthumbnailer gvfs-smb gvfs-wsdd gvfs-dnssd"
+probe = "{{ PROBE_PACKAGES_INSTALLED }} ffmpegthumbnailer gvfs-smb gvfs-dnssd"
 
 [targets.nautilus_support_installed.hooks]
-pre_push = "{{ INSTALL }} ffmpegthumbnailer gvfs-smb gvfs-wsdd gvfs-dnssd"
+pre_push = "{{ INSTALL }} ffmpegthumbnailer gvfs-smb gvfs-dnssd"
 
 [hooks]
 post_push = [
