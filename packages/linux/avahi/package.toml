@@ -6,6 +6,11 @@ path = "/etc/avahi/avahi-daemon.conf"
 render = '{{ UV_RUN }} "$DOTMAN_PACKAGE_ROOT/scripts/render_avahi_daemon_conf.py" render "$DOTMAN_REPO_PATH"'
 capture = '{{ UV_RUN }} "$DOTMAN_PACKAGE_ROOT/scripts/render_avahi_daemon_conf.py" capture "$DOTMAN_LIVE_PATH"'
 
+[targets.f_etc_avahi_avahi_daemon_conf.hooks]
+post_push = [
+  '[ ! -d /run/systemd/system ] || ! systemctl --quiet is-active avahi-daemon.service || sudo systemctl restart avahi-daemon.service',
+]
+
 [hooks]
 pre_push = [
   "{{ INSTALL }} avahi",

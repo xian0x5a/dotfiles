@@ -58,3 +58,7 @@ Avahi does not support wildcard interface filters. `deny-interfaces=veth*` would
 ## Relationship to Sunshine
 
 `linux/sunshine` depends on this package so Sunshine mDNS advertisement stays on the real LAN only. Sunshine clients should discover the host through the physical LAN address, not Docker/private/veth addresses.
+
+## IPv4-only advertisement
+
+`use-ipv6=no` and `publish-aaaa-on-ipv4=no` keep `.local` and DNS-SD records IPv4-only. On networks where the ISP router hands out global IPv6 prefixes without ULA, Apple and other IPv6-preferring LAN clients otherwise resolve `.local` to the host's global IPv6 address and time out against the host firewall on non-SSH ports.
