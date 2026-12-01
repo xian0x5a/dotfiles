@@ -14,4 +14,7 @@ Host *
     AddKeysToAgent yes
     IdentityFile ~/.ssh/id_ed25519
 {% endif %}
-ServerAliveInterval 120
+
+Host *
+    ServerAliveInterval 30
+    ServerAliveCountMax 3
