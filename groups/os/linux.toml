@@ -1,1 +1,1 @@
-members = ["unix/base", "unix/utils", "docker", "keyd", "linux/desktop", "linux/fonts", "linux/network", "btrfs/snapper"]
+members = ["unix/base", "unix/utils", "docker", "keyd", "linux/desktop", "linux/firewall", "linux/fonts", "linux/network", "linux/sshd", "btrfs/snapper"]

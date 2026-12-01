@@ -1,0 +1,29 @@
+description = "Host UFW firewall policy for Linux"
+
+[targets.f_etc_ufw_ufw_conf]
+source = "files/etc/ufw/ufw.conf"
+path = "/etc/ufw/ufw.conf"
+
+[targets.f_etc_ufw_user_rules]
+source = "files/etc/ufw/user.rules"
+path = "/etc/ufw/user.rules"
+
+[targets.f_etc_ufw_user6_rules]
+source = "files/etc/ufw/user6.rules"
+path = "/etc/ufw/user6.rules"
+
+# Package hooks run once around any selected target, so pacman lays down /etc/ufw
+# even when a push or sync selects only some of the files below. Otherwise the
+# unowned files make a later `pacman -S ufw` fail with "exists in filesystem".
+[hooks]
+pre_push = [
+  "{{ INSTALL }} ufw",
+]
+# Reload via ufw-init, not `ufw reload`: the CLI rewrites ufw.conf (ENABLED=no,
+# then yes) and regenerates user*.rules, while ufw-init only reads them. Neither
+# path flushes built-in chains or DOCKER-*. Starting ufw.service afterwards only
+# marks it active: the rules are already loaded.
+post_push = [
+  'sh "$DOTMAN_PACKAGE_ROOT/scripts/reload_ufw.sh"',
+  '{{ ENSURE_SYSTEMD }} system ufw.service',
+]

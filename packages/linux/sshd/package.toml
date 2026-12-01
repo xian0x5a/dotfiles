@@ -1,0 +1,20 @@
+description = "OpenSSH daemon hardening drop-ins"
+
+# `ssh` deploys ~/.ssh/authorized_keys; push it first so disabling password login
+# cannot lock out a host that was still bootstrapping over password SSH.
+depends = [
+  "ssh",
+]
+
+[targets.f_etc_ssh_sshd_config_d_20_force_publickey_auth_conf]
+source = "files/etc/ssh/sshd_config.d/20-force_publickey_auth.conf"
+path = "/etc/ssh/sshd_config.d/20-force_publickey_auth.conf"
+
+[targets.f_etc_ssh_sshd_config_d_30_disable_root_login_conf]
+source = "files/etc/ssh/sshd_config.d/30-disable-root-login.conf"
+path = "/etc/ssh/sshd_config.d/30-disable-root-login.conf"
+
+[hooks]
+post_push = [
+  '[ ! -d /run/systemd/system ] || ! systemctl --quiet is-active sshd.service || (sudo sshd -t && sudo systemctl reload sshd.service)',
+]
