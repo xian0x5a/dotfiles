@@ -9,5 +9,6 @@
             "args": [],
             "path": "nvidia-container-runtime"
         }
-    }
+    },
+    "userland-proxy": false
 }
