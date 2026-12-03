@@ -9,7 +9,7 @@ Heuristic reference for routing each subagent by role to a model tier and effort
 | Implementation where gaps need expertise and errors may pass tests       | frontier | `high`        |
 | Code review                                                              | frontier | `high`        |
 | Debugging without a lead                                                 | apex     | `high`        |
-| New approach needed: known approaches have stalled                       | apex     | `high`        |
+| New approach needed: known approaches have stalled                       | apex     | `xhigh`       |
 | Final review of high-stakes changes                                      | apex     | `xhigh`       |
 | Advisor: second opinion on a decision                                    | apex     | `xhigh`       |
 
