@@ -41,6 +41,10 @@
 
 - Avoid stealing focus from user's current active window unless focus is genuinely needed to finish user's requests
 
+## Web Access
+
+- When a web search or fetch returns a missing, thin, or unsatisfying result, retry with a higher-fidelity approach, such as a real browser, before settling for it.
+
 ## Documentation
 
 - document for features or techniques of a project, that worth mention or review
