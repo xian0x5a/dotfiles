@@ -9,11 +9,13 @@ Heuristic reference for routing each subagent by role to a model tier and effort
 | Implementation where gaps need expertise and errors may pass tests       | frontier | `high`        |
 | Code review                                                              | frontier | `high`        |
 | Debugging without a lead                                                 | apex     | `high`        |
+| New approach needed: known approaches have stalled                       | apex     | `high`        |
 | Final review of high-stakes changes                                      | apex     | `xhigh`       |
 | Advisor: second opinion on a decision                                    | apex     | `xhigh`       |
 
 - Give review a tier at or above the implementation it checks: implementer mistakes get caught downstream, a reviewer's miss ships silently.
 - Advisor and final review buy an independent read: prefer a model that differs from the parent's. Both start at `xhigh`: their misses ship silently, so no failure triggers the retry below. Keep an advisor exchange short: a question in, an answer back.
+- New approach needed: pick a family other than the one that stalled, if one meets the tier; more effort from the same model searches the same ground.
 - Running a smaller tier than listed: only a `⁺` model, with effort raised one level.
 - Retry after a failure: first give the subagent a way to check its own work (a test, a build, a script) if it had none. Then one step up: raise effort while below `high`, otherwise move up a tier and drop effort one level. Effort buys more thought, a tier buys knowledge and skill: when the failure shows the model lacked those, move up a tier directly. Effort above `high` is the last resort, once apex at `high` has failed.
 - Families without a level (e.g. no `max`): use the nearest; on a tie, round up.
@@ -36,6 +38,7 @@ Apex models are the strongest at carrying out the hardest work and cost more per
 ### Role exceptions
 
 - Gemini Carbon counts as apex for final review and advisor.
+- Gemini Neon counts as apex when a new approach is needed; it overclaims, so verify its results independently.
 - Claude family in ML implementation and research (training, model design, experiments): use only when no other family meets the tier, then get a non-Anthropic review.
 
 ## Staleness
