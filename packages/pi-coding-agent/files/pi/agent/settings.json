@@ -1,13 +1,7 @@
 {
   "packages": [
     "npm:@firstpick/pi-extension-btw",
-    "npm:@r3b1s/pi-vim-stash",
-    {
-      "source": "npm:@howaboua/pi-codex-web-run",
-      "extensions": [
-        "-index.ts"
-      ]
-    }
+    "npm:@r3b1s/pi-vim-stash"
   ],
   "enabledModels": [
     "deepseek/deepseek-v4-pro",
