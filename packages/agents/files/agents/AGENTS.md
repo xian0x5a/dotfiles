@@ -74,8 +74,7 @@
 - Reference latest doc with web access.
 - Use descriptive, intention-revealing names; prioritize readability over brevity
 - Prefer DRY code
-- Add concise comments when they clarify non-obvious or confusing logic, or make review easier
-- Mandatory comment cases: when a change may look arbitrary or unjustified during later review because the reason is not obvious from local context. In those cases, comment the reason, constraint, or symptom being handled, not just what the code does
+- Let names and structure explain the code; comment only what they can't. Always comment hidden invariants and the reason, constraint, or symptom behind arbitrary-looking code.
 - Declarative over imperative. Prefer declarative style when it improves readability and maintainability. Encapsulate imperative logic in small, well-named functions, and keep core logic primarily compositional
 - Keep components modular and concerns clearly separated.
 - During implementation, separate enabling refactors from opportunistic changes. Small local refactors are OK if they directly support the requested change. For adjacent cleanup, robustness improvements, behavior changes, or unrelated bug fixes: do not include them silently; track them as follow-ups (see GitHub) or ask before expanding scope.
