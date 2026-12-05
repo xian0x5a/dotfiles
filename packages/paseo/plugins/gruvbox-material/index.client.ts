@@ -15,11 +15,12 @@ const foregroundColors = {
 // `sidebar` (default: `background`), the terminal's black with `control` and its
 // bright black with `ring`.
 
-// Medium: the workspace gets bg0 to match Ghostty's background. Paseo's built-in dark
-// themes all keep the sidebar darker than the workspace, and without that step the
-// window reads flat, so the sidebar gets bg_dim. Surfaces and sidebar states left
-// unset are derived by mixing the background with the cream foreground, which turns
-// muddy brown, so every one is set from the palette.
+// Medium: the workspace gets bg0 to match Ghostty's background. The sidebar sits one
+// step lighter (bg1) so the reading area is the darkest surface: a darker sidebar
+// beside it made bg0 read as gray and the text look less crisp, while a sidebar equal
+// to the workspace made the window flat. Surfaces and sidebar states left unset are
+// derived by mixing the background with the cream foreground, which turns muddy
+// brown, so every one is set from the palette.
 const mediumColors = {
   ...foregroundColors,
   background: "#282828", // bg0
@@ -31,9 +32,9 @@ const mediumColors = {
   // sits one step lower, still above `control`.
   surface3: "#3a3735", // bg_statusline2
   surface4: "#5a524c", // bg5
-  sidebar: "#1b1b1b", // bg_dim
-  sidebarHover: "#282828", // bg0
-  sidebarSelected: "#32302f", // bg1
+  sidebar: "#32302f", // bg1
+  sidebarHover: "#3a3735", // bg_statusline2
+  sidebarSelected: "#45403d", // bg3
   ring: "#7c6f64", // grey0, Ghostty's bright black
 };
 
