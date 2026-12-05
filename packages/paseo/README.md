@@ -19,4 +19,10 @@ Leave these off unless the change goes through the owning package:
 - Installing Paseo skills copies `paseo-*` into `~/.agents/skills`, `~/.claude/skills`, and `~/.codex/skills`, and the daemon re-syncs them on every start.
 - The app's "Install CLI" action symlinks into `~/.local/bin` and edits `~/.zshrc`. Not needed: the package already links `paseo` into `~/.local/bin`.
 
+## Plugins
+
+`pluginsEnabled` is on by choice. Plugins run as trusted, unsandboxed code inside the daemon, so install only code you have read.
+
+On Linux, `~/.local/bin/paseo plugin install <dir>` exits 0 without installing anything. Run the CLI bundled in the mounted AppImage instead: `<mount>/resources/bin/paseo plugin install <dir>`, where `<mount>` is the `/tmp/.mount_paseo.*` directory of the running app. The directory name changes each time the app starts.
+
 State lives in `PASEO_HOME`, which defaults to `~/.paseo`.
