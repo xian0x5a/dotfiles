@@ -50,12 +50,14 @@ parse_appimage_args() {
 # Sets $appimage_path, $command_path, and $record_path for $name.
 set_appimage_paths() {
   case $name in
-    "" | *[!a-z0-9._-]*)
-      printf 'invalid AppImage name (use a-z 0-9 . _ -): %s\n' "$name" >&2
+    "" | *[!A-Za-z0-9._-]*)
+      printf 'invalid AppImage name (use A-Z a-z 0-9 . _ -): %s\n' "$name" >&2
       exit 64
       ;;
   esac
   appimage_path=$appimage_dir/$name.AppImage
-  command_path=$command_dir/$name
+  # The file keeps upstream's capitalization, which some apps look up by name;
+  # the command stays lowercase like other CLIs.
+  command_path=$command_dir/$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]')
   record_path=$record_dir/$name.files
 }
