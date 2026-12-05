@@ -18,3 +18,13 @@ pre_push = '{% if os == "linux" %}{{ APPIMAGE_INSTALL }} --name paseo --url http
 source = "files/paseo/config.json"
 path = "~/.paseo/config.json"
 chmod = "600"
+# `paseo plugin install` records absolute plugin paths, so the repo keeps `~/`
+# and push writes $HOME.
+render = 'dotman rewrite home expand "$DOTMAN_REPO_PATH"'
+capture = 'dotman rewrite home collapse "$DOTMAN_LIVE_PATH"'
+
+# Gruvbox Material theme plugin. config.json's `plugins` entry points at this
+# copy, not the repo, so the entry stays valid wherever the repo is checked out.
+[targets.d_local_share_paseo_plugins_gruvbox_material]
+source = "files/local/share/paseo/plugins/gruvbox-material"
+path = "~/.local/share/paseo/plugins/gruvbox-material"

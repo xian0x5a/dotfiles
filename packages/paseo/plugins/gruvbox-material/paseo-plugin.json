@@ -1,8 +1,0 @@
-{
-  "id": "gruvbox-material",
-  "name": "Gruvbox Material",
-  "description": "Gruvbox Material dark theme, matching the terminal and Neovim palettes.",
-  "requirements": {
-    "paseo": ">=0.19.1"
-  }
-}

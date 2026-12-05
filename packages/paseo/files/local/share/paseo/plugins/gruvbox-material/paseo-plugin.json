@@ -1,0 +1,8 @@
+{
+  "id": "gruvbox-material",
+  "name": "Gruvbox Material",
+  "description": "Gruvbox Material dark theme: the terminal's #282828 framed by a darker sidebar, as in the Obsidian Material Gruvbox theme.",
+  "requirements": {
+    "paseo": ">=0.19.1"
+  }
+}
