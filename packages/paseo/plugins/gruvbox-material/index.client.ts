@@ -1,47 +1,62 @@
 import type { PluginClientContext } from "@getpaseo/plugin/client";
 
-// Palette: sainnhe/gruvbox-material, "medium" dark background, "material" foreground;
-// the same palette as Ghostty's built-in "Gruvbox Material Dark".
-const palette = {
-  bgDim: "#1b1b1b",
-  bg0: "#282828",
-  bg1: "#32302f",
-  bg3: "#45403d",
-  bg5: "#5a524c",
-  fg0: "#d4be98",
-  grey0: "#7c6f64",
-  grey2: "#a89984",
-  yellow: "#d8a657",
+// Palette: sainnhe/gruvbox-material, "material" foreground. Ghostty's built-in
+// "Gruvbox Material Dark" uses the "medium" background.
+// Two background contrasts are registered while comparing them; drop the loser.
+const foregroundColors = {
+  foreground: "#d4be98", // fg0
+  mutedForeground: "#a89984", // grey2
+  accent: "#d8a657", // yellow
 };
 
-// Paseo's dark theme paints the main workspace with `raised`; it gets bg0 to match the
-// terminal background. Paseo's built-in dark themes all keep the sidebar darker than
-// the workspace, and without that step the window reads flat, so the sidebar gets bg_dim.
-// Surfaces and sidebar states left unset are derived by mixing the background with the
-// cream foreground, which turns muddy brown, so every one is set from the palette.
-// `control` also becomes the terminal's black and `ring` its bright black, which is
-// why `ring` is grey0, Ghostty's bright black.
-const gruvboxMaterialDark = {
-  background: palette.bg0,
-  raised: palette.bg0,
-  control: palette.bg1,
-  border: palette.bg3,
-  surface3: palette.bg3,
-  surface4: palette.bg5,
-  sidebar: palette.bgDim,
-  sidebarHover: palette.bg0,
-  sidebarSelected: palette.bg1,
-  foreground: palette.fg0,
-  mutedForeground: palette.grey2,
-  ring: palette.grey0,
-  accent: palette.yellow,
+// Paseo's dark theme paints the main workspace with `raised`, the sidebar with
+// `sidebar` (default: `background`), the terminal's black with `control` and its
+// bright black with `ring`.
+
+// Medium: the workspace gets bg0 to match Ghostty's background. Paseo's built-in dark
+// themes all keep the sidebar darker than the workspace, and without that step the
+// window reads flat, so the sidebar gets bg_dim. Surfaces and sidebar states left
+// unset are derived by mixing the background with the cream foreground, which turns
+// muddy brown, so every one is set from the palette.
+const mediumColors = {
+  ...foregroundColors,
+  background: "#282828", // bg0
+  raised: "#282828", // bg0
+  control: "#32302f", // bg1
+  border: "#45403d", // bg3
+  surface3: "#45403d", // bg3
+  surface4: "#5a524c", // bg5
+  sidebar: "#1b1b1b", // bg_dim
+  sidebarHover: "#282828", // bg0
+  sidebarSelected: "#32302f", // bg1
+  ring: "#7c6f64", // grey0, Ghostty's bright black
+};
+
+// Hard: bg0 frames the window and the workspace gets bg1, which equals Ghostty's
+// medium background. Paseo derives the remaining surfaces.
+const hardColors = {
+  ...foregroundColors,
+  background: "#1d2021", // bg0
+  raised: "#282828", // bg1
+  control: "#3c3836", // bg3
+  border: "#3c3836", // bg3
+  ring: "#928374", // grey1
 };
 
 export default function contribute(client: PluginClientContext) {
-  return client.addTheme({
-    id: "gruvbox-material-dark",
-    name: "Gruvbox Material Dark",
-    appearance: "dark",
-    colors: gruvboxMaterialDark,
-  });
+  const themeCleanups = [
+    client.addTheme({
+      id: "gruvbox-material-dark",
+      name: "Gruvbox Material Dark",
+      appearance: "dark",
+      colors: mediumColors,
+    }),
+    client.addTheme({
+      id: "gruvbox-material-dark-hard",
+      name: "Gruvbox Material Dark Hard",
+      appearance: "dark",
+      colors: hardColors,
+    }),
+  ];
+  return () => themeCleanups.forEach((cleanup) => cleanup());
 }
