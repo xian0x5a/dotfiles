@@ -16,5 +16,7 @@
   },
   "app": {
     "baseUrl": "https://app.paseo.sh"
-  }
+  },
+  "pluginsEnabled": true,
+  "plugins": {}
 }
