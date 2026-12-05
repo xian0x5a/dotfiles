@@ -37,15 +37,23 @@ const mediumColors = {
   ring: "#7c6f64", // grey0, Ghostty's bright black
 };
 
-// Hard: bg0 frames the window and the workspace gets bg1, which equals Ghostty's
-// medium background. Paseo derives the remaining surfaces.
+// Hard: surfaces follow the Obsidian "Material Gruvbox" theme (AllJavi) used in the
+// knowledge base, which pairs original Gruvbox backgrounds with Material text. The
+// sidebar gets its background-secondary, the workspace its background-primary
+// (Ghostty's background too), controls its background-primary-alt and borders its
+// modifier-border. Every surface is set so Paseo derives none of them muddy brown.
 const hardColors = {
   ...foregroundColors,
-  background: "#1d2021", // bg0
-  raised: "#282828", // bg1
-  control: "#3c3836", // bg3
-  border: "#3c3836", // bg3
-  ring: "#928374", // grey1
+  background: "#1d2021", // dark0-hard
+  raised: "#282828", // dark0
+  control: "#32302f", // dark0-soft
+  border: "#3c3836", // dark1
+  surface3: "#3c3836", // dark1
+  surface4: "#504945", // dark2
+  sidebar: "#1d2021", // dark0-hard
+  sidebarHover: "#282828", // dark0
+  sidebarSelected: "#32302f", // dark0-soft
+  ring: "#928374", // gray
 };
 
 export default function contribute(client: PluginClientContext) {
