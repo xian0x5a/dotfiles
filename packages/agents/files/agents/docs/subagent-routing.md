@@ -22,7 +22,7 @@ Heuristic reference for routing each subagent by role to a model tier and effort
 
 ## Tiers
 
-Resolve a tier to an available model at delegation time (`orchestrator_capabilities` or the harness's model list).
+Resolve a tier to an available model at delegation time (the orchestrator's capabilities or the harness's model list).
 
 | Tier       | Examples                         |
 | ---------- | -------------------------------- |
