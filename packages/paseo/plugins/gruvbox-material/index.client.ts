@@ -26,7 +26,10 @@ const mediumColors = {
   raised: "#282828", // bg0
   control: "#32302f", // bg1
   border: "#45403d", // bg3
-  surface3: "#45403d", // bg3
+  // surface3 fills the user message bubble and every pressed, hovered and selected
+  // state. bg3 made the bubble a heavy slab the color of the borders; bg_statusline2
+  // sits one step lower, still above `control`.
+  surface3: "#3a3735", // bg_statusline2
   surface4: "#5a524c", // bg5
   sidebar: "#1b1b1b", // bg_dim
   sidebarHover: "#282828", // bg0
