@@ -23,7 +23,7 @@ writable_roots = [
   "~/.codex",
   "~/.context-mode",
   "~/sandbox",
-  "~/projects/knowledgebase",
+  "~/Projects/knowledgebase",
 ]
 
 [features]
