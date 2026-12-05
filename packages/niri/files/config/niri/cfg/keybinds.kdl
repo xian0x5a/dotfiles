@@ -189,7 +189,6 @@ binds {
     // Cycling through the presets in reverse order is also possible.
     // Mod+R { switch-preset-column-width-back; }
     Mod+Shift+R { switch-preset-window-height; }
-    Mod+Alt+R { reset-window-height; }
     Mod+F repeat=false hotkey-overlay-title="Maximize Column or Window" { spawn "~/.config/niri/bin/toggle-expand-focused-window.sh"; }
     Mod+Shift+F { fullscreen-window; }
     Mod+M { maximize-window-to-edges; }
@@ -203,6 +202,7 @@ binds {
     Mod+Minus { set-column-width "-10%"; }
     Mod+Equal { set-column-width "+10%"; }
     Mod+Backspace { set-column-width "50%"; }
+    Mod+Shift+Backspace { reset-window-height; }
     Mod+Shift+Minus { set-window-height "-10%"; }
     Mod+Shift+Equal { set-window-height "+10%"; }
 
