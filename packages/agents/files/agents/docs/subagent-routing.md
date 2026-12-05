@@ -39,7 +39,7 @@ Apex models are the strongest at carrying out the hardest work and cost more per
 
 - Gemini Carbon counts as apex for final review and advisor.
 - Gemini Neon counts as apex when a new approach is needed; it overclaims, so verify its results independently.
-- Claude family in ML implementation and research (training, model design, experiments): use only when no other family meets the tier, then get a non-Anthropic review.
+- Claude family on ML, statistics, or recursive self-improvement (RSI) work (training, model design, experiments, statistical models, agent loops that propose, ship, and measure their own improvements), in any role including review: use only when no other family meets the tier, then get a non-Anthropic review.
 
 ## Staleness
 
