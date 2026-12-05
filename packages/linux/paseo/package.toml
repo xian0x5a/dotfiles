@@ -1,0 +1,12 @@
+description = "Linux CLI for the Paseo AppImage"
+
+depends = [
+  "paseo",
+]
+
+# Replaces upstream's `paseo` link to the AppImage, which opens a desktop
+# window instead of running commands that take an absolute directory.
+[targets.f_local_bin_paseo]
+source = "files/local/bin/paseo"
+path = "~/.local/bin/paseo"
+chmod = "755"
