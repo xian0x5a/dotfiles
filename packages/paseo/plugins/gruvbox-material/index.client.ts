@@ -11,11 +11,12 @@ const foregroundColors = {
   accent: "#a9b665", // green
 };
 
-// Paseo's dark theme paints the main workspace with `raised`, the sidebar with
-// `sidebar` (default: `background`), the terminal's black with `control` and its
-// bright black with `ring`.
+// Where Paseo (0.19) uses each color: `background` fills the main panes, toolbars and
+// the terminal; `raised` fills cards, callouts and hovered rows; `control` fills pressed
+// and hovered controls and is the terminal's black; `ring` is its bright black; the
+// sidebar uses `sidebar` (default: `background`).
 
-// Medium: the workspace gets bg0 to match Ghostty's background. Paseo's built-in dark
+// Medium: the main panes get bg0 to match Ghostty's background. Paseo's built-in dark
 // themes all keep the sidebar darker than the workspace, and without that step the
 // window reads flat, so the sidebar gets bg_dim. Surfaces and sidebar states left
 // unset are derived by mixing the background with the cream foreground, which turns
@@ -39,14 +40,15 @@ const mediumColors = {
 
 // Hard: surfaces follow the Obsidian "Material Gruvbox" theme (AllJavi) used in the
 // knowledge base, which pairs original Gruvbox backgrounds with Material text. The
-// sidebar gets its background-secondary, the workspace its background-primary
-// (Ghostty's background too), controls its background-primary-alt and borders its
-// modifier-border. Every surface is set so Paseo derives none of them muddy brown.
+// main panes get its background-primary (Ghostty's background too), the sidebar its
+// darker background-secondary, cards its background-primary-alt and borders and
+// controls its modifier-border. Every surface is set so Paseo derives none of them
+// muddy brown.
 const hardColors = {
   ...foregroundColors,
-  background: "#1d2021", // dark0-hard
-  raised: "#282828", // dark0
-  control: "#32302f", // dark0-soft
+  background: "#282828", // dark0
+  raised: "#32302f", // dark0-soft
+  control: "#3c3836", // dark1
   border: "#3c3836", // dark1
   surface3: "#3c3836", // dark1
   surface4: "#504945", // dark2
