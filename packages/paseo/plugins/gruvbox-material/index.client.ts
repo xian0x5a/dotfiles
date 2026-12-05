@@ -6,7 +6,9 @@ import type { PluginClientContext } from "@getpaseo/plugin/client";
 const foregroundColors = {
   foreground: "#d4be98", // fg0
   mutedForeground: "#a89984", // grey2
-  accent: "#d8a657", // yellow
+  // Green, not the Gruvbox yellow: Paseo's fixed, unthemeable warning colors
+  // (#c09664, #b37824) are amber, and a yellow accent reads as "needs attention".
+  accent: "#a9b665", // green
 };
 
 // Paseo's dark theme paints the main workspace with `raised`, the sidebar with
