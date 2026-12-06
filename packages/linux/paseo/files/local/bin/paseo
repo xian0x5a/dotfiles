@@ -45,7 +45,6 @@ daemon_cli=${daemon_exe%/*}/resources/bin/paseo
 # from a mount it does not hold, and dies once that mount goes away.
 if ! is_cli_script "$daemon_cli" && launches_lasting_daemon "$@"; then
   echo 'paseo: found no running daemon. Open the Paseo app, which starts the daemon and replaces it after updates.' >&2
-  echo 'For a daemon that stops when this command ends, run `paseo daemon run`.' >&2
   exit 1
 fi
 
