@@ -29,5 +29,8 @@
       "path": "~/.local/share/paseo/plugins/gruvbox-material",
       "enabled": true
     }
+  },
+  "agents": {
+    "resumeOnStartup": true
   }
 }

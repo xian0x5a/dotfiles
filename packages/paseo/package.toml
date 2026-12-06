@@ -1,12 +1,12 @@
 description = "Paseo desktop app, bundled CLI, and daemon"
 
 [vars.paseo]
-# Live-local keys of ~/.paseo/config.json. `agents` holds per-provider model
-# picks that churn with day-to-day use. Plugin entries other than the theme this
+# Live-local keys of ~/.paseo/config.json. `agents.providers` holds per-provider
+# model picks that churn with day-to-day use. Plugin entries other than the theme this
 # package ships point at this machine's install checkouts
 # (`~/.paseo/plugins/<name>/<uuid>/checkout`) or local-only directories.
 config_local_selectors = [
-  "agents",
+  "agents.providers",
   "plugins",
   "not:plugins.gruvbox-material",
 ]
