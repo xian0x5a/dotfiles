@@ -23,13 +23,6 @@
     "baseUrl": "https://app.paseo.sh"
   },
   "pluginsEnabled": true,
-  "plugins": {
-    "gruvbox-material": {
-      "source": "directory",
-      "path": "~/.local/share/paseo/plugins/gruvbox-material",
-      "enabled": true
-    }
-  },
   "agents": {
     "resumeOnStartup": true
   }

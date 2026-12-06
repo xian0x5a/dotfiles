@@ -8,7 +8,7 @@
 - On Linux the AppImage lands at `~/Applications/Paseo.AppImage` with a desktop entry and icons (see `scripts/install_appimage.sh`). Paseo's own updater replaces that file in place with delta downloads, so dotman only installs it once; you confirm each update in the app.
 - AUR builds were rejected: the `.deb` repacks keep an updater that runs `dpkg` behind pacman, and `paseo-bin` lags upstream by days.
 - The desktop build bundles a matching `paseo` CLI and starts its own daemon, so there is no separate npm install. On Linux, track `linux/paseo` to get the `paseo` command (see [Linux CLI](#linux-cli)).
-- Tracks `~/.paseo/config.json` and deploys the Gruvbox Material theme plugin (see below). The rest of `~/.paseo` is daemon identity (`daemon-keypair.json`, `server-id`, `push-tokens.json`, `cli-client-id`), runtime state, and logs.
+- Tracks `~/.paseo/config.json` and the plugin set, plugin settings, and local plugins (see [Plugins](#plugins)). The rest of `~/.paseo` is daemon identity (`daemon-keypair.json`, `server-id`, `push-tokens.json`, `cli-client-id`), plugin checkouts and data, runtime state, and logs.
 - The app and `paseo daemon config set` rewrite `config.json`, so capture changes with `dotman pull`. Keep secrets out of it: set a daemon password through `PASEO_PASSWORD`, not the file.
 
 ## Settings that touch other managed files
@@ -37,13 +37,23 @@ Every other command with no daemon goes to the AppImage as a fresh launch, as up
 
 State lives in `PASEO_HOME`, which defaults to `~/.paseo`.
 
+A lock file lists which plugins to install, and push installs them through the official CLI rather than copying plugin code.
+
+- `files/paseo/plugins.lock.toml` lists each plugin's ID, `paseo plugin install` source, and `enabled` state. Pull regenerates it from `config.json` and `plugins/sources.json`, the way upstream derives a plugin's source, with credentials removed from Git URLs; never edit it by hand.
+- Pull writes the pulling machine's whole plugin set, so it drops plugins only another machine has. Directory plugins outside `~/.local/share/paseo/plugins`, such as one you are developing, stay out of the lock: other machines don't have that path.
+- Push runs `paseo plugin install <source> --id <id>` for each missing plugin, then `enable` or `disable` to match the lock. It does not pin versions: a new machine gets each plugin's latest release, and you update plugins in Paseo. Push leaves plugins missing from the lock alone. A plugin whose source changed fails the push; remove it with `paseo plugin remove <id>` and push again.
+- Install, enable, and disable need the daemon and the `paseo` command. Without either, push prints a warning, skips the plugins, and retries on the next push, rather than failing: on a new Linux machine `linux/paseo`, which installs the command, runs after this package. Open the Paseo app and push again.
+- `config.json`'s `plugins` entries stay local: they record this machine's install paths.
+- `files/paseo/plugin-settings` mirrors `~/.paseo/plugin-settings`, the values set on each plugin's settings pages. Paseo has no secret field type, so a plugin that keeps a token there would publish it in this public repo; check new files before committing.
+- `files/local/share/paseo/plugins` holds plugins kept in this repo. Push copies them to `~/.local/share/paseo/plugins`, and the lock installs them from that copy, so they work wherever the repo is checked out.
+
 ### Gruvbox Material theme
 
-`files/local/share/paseo/plugins/gruvbox-material` is a local theme plugin. Push copies it to `~/.local/share/paseo/plugins/gruvbox-material`, and the `plugins` entry in `config.json` points at that copy, so the entry works wherever the repo is checked out. The repo keeps the entry's path as `~/...`; push writes `$HOME`, and pull writes `~` back. After a push on a new machine, select "Gruvbox Material Dark" under Settings, Appearance on each client: plugins cannot select a theme.
+`files/local/share/paseo/plugins/gruvbox-material` is a local theme plugin. After a push on a new machine, select "Gruvbox Material Dark" under Settings, Appearance on each client: plugins cannot select a theme.
 
 - The surfaces follow the Obsidian "Material Gruvbox" theme: a `#282828` main area, the same as Ghostty, framed by a darker `#1d2021` sidebar. Text and the accent come from Gruvbox Material.
 - Paseo derives any surface a theme leaves unset by mixing the background with the text color, which turns cream Gruvbox text into muddy brown highlights. Set every surface color the theme API accepts.
 - `background`, not `raised`, fills the main panes and the terminal; `raised` fills only cards, callouts and hovered rows. `surface3` fills the user message bubble along with pressed, hovered and selected states.
 - The accent is green because Paseo's own warning colors are a fixed amber; a yellow accent reads as "needs attention".
 
-To change a color, edit the plugin in the repo, push `main:paseo.d_local_share_paseo_plugins_gruvbox_material`, then run `paseo plugin reload gruvbox-material`.
+To change a color, edit the plugin in the repo, push `main:paseo.d_local_share_paseo_plugins`, then run `paseo plugin reload gruvbox-material`.

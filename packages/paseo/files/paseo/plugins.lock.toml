@@ -1,0 +1,24 @@
+# Generated on pull from ~/.paseo/config.json and ~/.paseo/plugins/sources.json.
+# Push installs missing plugins with `paseo plugin install` and applies `enabled`.
+# Installed plugins keep their version; update them in Paseo. Pull replaces this
+# file with the pulling machine's plugin set.
+
+[plugins."agent-observatory"]
+source = "plugins.paseo.sh/zhjiang22/agent-observatory"
+enabled = true
+
+[plugins."gruvbox-material"]
+source = "~/.local/share/paseo/plugins/gruvbox-material"
+enabled = true
+
+[plugins."hide-worktree-setup-callout"]
+source = "~/.local/share/paseo/plugins/hide-worktree-setup-callout"
+enabled = true
+
+[plugins."paseo-chat-polish"]
+source = "plugins.paseo.sh/lthieu96/chat-polish"
+enabled = true
+
+[plugins."paseo-sidechat"]
+source = "plugins.paseo.sh/moyf/sidechat"
+enabled = true
