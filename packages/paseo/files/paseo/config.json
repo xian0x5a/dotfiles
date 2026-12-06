@@ -5,6 +5,11 @@
     "mcp": {
       "injectIntoAgents": true
     },
+    "tools": {
+      "groups": {
+        "browser": true
+      }
+    },
     "cors": {
       "allowedOrigins": [
         "https://app.paseo.sh"

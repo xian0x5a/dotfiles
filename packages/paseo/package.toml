@@ -1,5 +1,16 @@
 description = "Paseo desktop app, bundled CLI, and daemon"
 
+[vars.paseo]
+# Live-local keys of ~/.paseo/config.json. `agents` holds per-provider model
+# picks that churn with day-to-day use. Plugin entries other than the theme this
+# package ships point at this machine's install checkouts
+# (`~/.paseo/plugins/<name>/<uuid>/checkout`) or local-only directories.
+config_local_selectors = [
+  "agents",
+  "plugins",
+  "not:plugins.gruvbox-material",
+]
+
 [targets.paseo_install]
 sync_policy = "push-only"
 # The desktop build bundles the matching `paseo` CLI and daemon. On Linux the
@@ -21,10 +32,11 @@ pre_push = '{% if os == "linux" %}{{ APPIMAGE_INSTALL }} --name Paseo --url http
 source = "files/paseo/config.json"
 path = "~/.paseo/config.json"
 chmod = "600"
-# `paseo plugin install` records absolute plugin paths, so the repo keeps `~/`
-# and push writes $HOME.
-render = 'dotman rewrite home expand "$DOTMAN_REPO_PATH"'
-capture = 'dotman rewrite home collapse "$DOTMAN_LIVE_PATH"'
+# Plugin entries record absolute paths, so the repo keeps `~/` and push writes
+# $HOME. Pull or sync before pushing: push rebuilds the file from the repo copy
+# plus the live-local keys above.
+render = '{{ JSON_RENDER_HOME_PATHS }} --selector-type retain --selectors {{ vars.paseo.config_local_selectors|shell_args }}'
+capture = '{{ JSON_CAPTURE_HOME_PATHS }} --selector-type remove --selectors {{ vars.paseo.config_local_selectors|shell_args }}'
 
 # Gruvbox Material theme plugin. config.json's `plugins` entry points at this
 # copy, not the repo, so the entry stays valid wherever the repo is checked out.
