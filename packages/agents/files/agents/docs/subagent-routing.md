@@ -1,6 +1,6 @@
 # Subagent routing
 
-Heuristic reference for routing each subagent by role to a model tier and effort. The parent may pick a higher tier for a listed role when the task needs it.
+Heuristic reference for routing each subagent by role to a model tier and effort, and for its budget and scope rules. The parent may pick a higher tier for a listed role when the task needs it.
 
 | Role                                                                     | Tier     | Effort        |
 | ------------------------------------------------------------------------ | -------- | ------------- |
@@ -19,6 +19,11 @@ Heuristic reference for routing each subagent by role to a model tier and effort
 - Running a smaller tier than listed: only a `⁺` model, with effort raised one level.
 - Retry after a failure: first give the subagent a way to check its own work (a test, a build, a script) if it had none. Then one step up: raise effort while below `high`, otherwise move up a tier and drop effort one level. Effort buys more thought, a tier buys knowledge and skill: when the failure shows the model lacked those, move up a tier directly. Effort above `high` is the last resort, once apex at `high` has failed.
 - Families without a level (e.g. no `max`): use the nearest; on a tie, round up.
+
+## Budget and scope
+
+- Set subagent timeouts or budgets only when requested or required; keep them generous.
+- Give concurrent subagents non-overlapping scopes: overlap duplicates context and work.
 
 ## Tiers
 
