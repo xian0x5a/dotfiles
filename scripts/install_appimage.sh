@@ -9,14 +9,17 @@
 set -eu
 
 usage() {
-    printf 'usage: %s --name <name> --url <url> [--link-command] [--drop-mime-types] [--drop-no-sandbox]\n' "${0##*/}" >&2
+    printf 'usage: %s --name <name> [--link-command] [--drop-mime-types] [--drop-no-sandbox] (--url <url> | --url-command <command> [<arg>...])\n' "${0##*/}" >&2
     exit 64
 }
 
 script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 . "$script_dir/appimage_paths.sh"
 parse_appimage_args "$@"
-[ -n "$url" ] || usage
+shift "$option_count"
+# Exactly one URL source: a fixed --url, or --url-command to look it up.
+[ -n "$url" ] || [ "$url_command" = true ] || usage
+[ -z "$url" ] || [ "$url_command" = false ] || usage
 set_appimage_paths
 
 download_appimage() {
@@ -95,7 +98,14 @@ install_icons() {
     printf '%s\n' "$icon_files" | sed "s|^\./|$icons_dir/|" >>"$record_path.part"
 }
 
-[ -x "$appimage_path" ] || download_appimage
+if [ ! -x "$appimage_path" ]; then
+    # Looked up only when downloading, so re-integrating after the app updates
+    # itself needs no network.
+    if [ "$url_command" = true ]; then
+        url=$("$@")
+    fi
+    download_appimage
+fi
 # Taken before extracting, so an update landing mid-integration leaves a
 # mismatch and the next push re-integrates.
 integrated_stat=$(appimage_stat)

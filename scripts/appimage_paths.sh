@@ -10,14 +10,19 @@ command_dir=$HOME/.local/bin
 # its last integration.
 record_dir=${XDG_STATE_HOME:-$HOME/.local/state}/appimages
 
-# Sets $name, $url, $link_command, $drop_mime_types, and $drop_no_sandbox from
-# --name, --url, --link-command, --drop-mime-types, --drop-no-sandbox.
+# Sets $name, $url, $url_command, $link_command, $drop_mime_types, and
+# $drop_no_sandbox from --name, --url, --url-command, --link-command,
+# --drop-mime-types, --drop-no-sandbox. --url-command takes the remaining
+# arguments as the command, so it comes last; the caller shifts $option_count
+# arguments to leave that command in "$@".
 parse_appimage_args() {
   name=""
   url=""
+  url_command=false
   link_command=false
   drop_mime_types=false
   drop_no_sandbox=false
+  option_count=$#
   while [ "$#" -gt 0 ]; do
     case $1 in
       --name)
@@ -29,6 +34,12 @@ parse_appimage_args() {
         [ "$#" -ge 2 ] || usage
         url=$2
         shift 2
+        ;;
+      --url-command)
+        [ "$#" -ge 2 ] || usage
+        url_command=true
+        shift
+        break
         ;;
       --link-command)
         link_command=true
@@ -47,6 +58,7 @@ parse_appimage_args() {
         ;;
     esac
   done
+  option_count=$((option_count - $#))
 }
 
 # Sets $appimage_path, $command_path, $record_path, and $integrated_stat_path

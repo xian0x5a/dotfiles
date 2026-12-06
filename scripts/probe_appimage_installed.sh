@@ -10,7 +10,7 @@ usage() {
 script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 . "$script_dir/appimage_paths.sh"
 parse_appimage_args "$@"
-[ -z "$url" ] || usage
+[ -z "$url" ] && [ "$url_command" = false ] || usage
 set_appimage_paths
 
 desktop_entry=""

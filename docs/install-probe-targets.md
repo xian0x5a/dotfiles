@@ -50,7 +50,8 @@ Use package-manager checks for:
 - Homebrew packages managed through `{{ INSTALL }}`
 
 Use `{{ PROBE_APPIMAGE_INSTALLED }}` / `{{ APPIMAGE_INSTALL }}` (Linux) for AppImages that update themselves:
-pass `--name <name>` to both, `--url <url>` to install, and `--link-command` to both when the app should get `~/.local/bin/<name>`.
+pass `--name <name>` to both, and `--link-command` to both when the app should get `~/.local/bin/<name>`.
+Give install the download URL with `--url <url>`, or with `--url-command <command> [<arg>...]` when it has to be looked up online. That option takes the rest of the arguments, so it goes last, and install runs the command only when it downloads, so re-integration works offline.
 Keep upstream's capitalization in `<name>` when the app looks for its own file by name; the command link is always lowercase.
 Pass `--drop-mime-types` to install when the app registers its own URL-handler entry at runtime, so the menu entry does not duplicate it in "Open with" choosers.
 Pass `--drop-no-sandbox` to install when upstream's desktop entry launches with `--no-sandbox`. electron-builder's legacy AppImage runtime writes that flag, and it turns Chromium's sandbox off even on kernels that support it.

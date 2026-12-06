@@ -47,7 +47,7 @@ class AppImageSandbox:
         self.home = tmp_path / "home"
         self.data_home = tmp_path / "data"
         self.state_home = tmp_path / "state"
-        fake_bin = tmp_path / "bin"
+        fake_bin = self.fake_bin = tmp_path / "bin"
         fake_bin.mkdir()
         write_executable(fake_bin / "update-desktop-database", "#!/bin/sh\nexit 0\n")
         self.appimage_path = self.home / "Applications" / f"{APP_NAME}.AppImage"
@@ -74,15 +74,18 @@ class AppImageSandbox:
         os.utime(staged, (newer_mtime, newer_mtime))
         os.replace(staged, self.appimage_path)
 
-    def install(self) -> None:
-        result = subprocess.run(
-            [str(SH), str(INSTALL_APPIMAGE), "--name", APP_NAME, "--url", "http://invalid.example/unused"],
+    def run_install(self, *source_args: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [str(SH), str(INSTALL_APPIMAGE), "--name", APP_NAME, *source_args],
             env=self.env,
             capture_output=True,
             text=True,
             timeout=SUBPROCESS_TIMEOUT_SECONDS,
             check=False,
         )
+
+    def install(self) -> None:
+        result = self.run_install("--url", "http://invalid.example/unused")
         assert result.returncode == 0, result.stderr
 
     def probe(self) -> int:
@@ -111,3 +114,50 @@ def test_replaced_appimage_is_reintegrated_from_the_new_build(tmp_path: Path) ->
     assert "Name=Example (Beta)" in entry
     assert f'Exec="{sandbox.appimage_path}"' in entry
     assert sandbox.probe() == PROBE_CURRENT
+
+
+def test_reintegration_never_runs_the_url_command(tmp_path: Path) -> None:
+    sandbox = AppImageSandbox(tmp_path)
+    sandbox.place_build("Example")
+    invocation_log = tmp_path / "lookup-invocations.log"
+    lookup = tmp_path / "lookup.sh"
+    # Fails like an offline lookup would.
+    write_executable(lookup, f'#!/bin/sh\necho "$@" >> "{invocation_log}"\nexit 1\n')
+
+    result = sandbox.run_install("--url-command", str(SH), str(lookup), "x86_64")
+
+    assert result.returncode == 0, result.stderr
+    assert sandbox.desktop_entry.is_file()
+    assert not invocation_log.exists()
+
+
+def test_fresh_install_downloads_from_the_url_the_command_prints(tmp_path: Path) -> None:
+    sandbox = AppImageSandbox(tmp_path)
+    printed_url = "https://downloads.example/example-1.2.3.AppImage"
+    lookup_args_log = tmp_path / "lookup-args.log"
+    curl_args_log = tmp_path / "curl-args.log"
+    downloadable_build = tmp_path / "downloadable.AppImage"
+    write_executable(downloadable_build, fake_appimage_source("Example"))
+    lookup = tmp_path / "lookup.sh"
+    write_executable(lookup, f'#!/bin/sh\necho "$@" > "{lookup_args_log}"\necho "{printed_url}"\n')
+    # Stands in for curl: records its arguments and writes the fake AppImage to the -o target.
+    write_executable(
+        sandbox.fake_bin / "curl",
+        f"""\
+        #!/bin/sh
+        echo "$@" > "{curl_args_log}"
+        while [ "$#" -gt 0 ]; do
+          if [ "$1" = -o ]; then output=$2; fi
+          shift
+        done
+        cp "{downloadable_build}" "$output"
+        """,
+    )
+
+    result = sandbox.run_install("--url-command", str(SH), str(lookup), "x86_64")
+
+    assert result.returncode == 0, result.stderr
+    assert lookup_args_log.read_text().split() == ["x86_64"]
+    assert curl_args_log.read_text().split()[-1] == printed_url
+    assert sandbox.appimage_path.is_file()
+    assert sandbox.desktop_entry.is_file()

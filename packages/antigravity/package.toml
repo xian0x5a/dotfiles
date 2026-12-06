@@ -29,7 +29,7 @@ sync_policy = "push-only"
 probe = '{% if os == "linux" %}{{ PROBE_APPIMAGE_INSTALLED }} --name antigravity --link-command{% elif os == "darwin" %}{{ PROBE_PACKAGES_INSTALLED }} antigravity{% endif %}'
 
 [targets.antigravity_installed.hooks]
-pre_push = '{% if os == "linux" %}url=$(sh "$DOTMAN_PACKAGE_ROOT/scripts/latest_appimage_url.sh" {{ cpu_arch }}) && {{ APPIMAGE_INSTALL }} --name antigravity --url "$url" --link-command --drop-no-sandbox{% elif os == "darwin" %}{{ INSTALL }} antigravity{% endif %}'
+pre_push = '{% if os == "linux" %}{{ APPIMAGE_INSTALL }} --name antigravity --link-command --drop-no-sandbox --url-command sh "$DOTMAN_PACKAGE_ROOT/scripts/latest_appimage_url.sh" {{ cpu_arch }}{% elif os == "darwin" %}{{ INSTALL }} antigravity{% endif %}'
 
 # agy updates itself only where it can write its own binary, so it lives in
 # ~/.local/bin. Package-manager builds sit in root-owned /usr/bin, where agy
