@@ -2,6 +2,7 @@
 """Keep Paseo's plugin set in step with the repo's plugins.lock.toml.
 
 capture  print the lock for the live plugin set (pull)
+guard    exit 100 with the reason when plugins are pending but the CLI cannot reach a daemon
 check    probe: exit 0 when the live set needs changes, 100 when it matches
 apply    install, enable or disable plugins through the `paseo` CLI (push)
 """
@@ -23,6 +24,8 @@ from urllib.parse import urlsplit, urlunsplit
 
 PROBE_ACTION_NEEDED = 0
 PROBE_CURRENT = 100
+GUARD_ADMIT = 0
+GUARD_SKIP = 100
 LINUX_BOOT_ID_PATH = Path("/proc/sys/kernel/random/boot_id")
 
 LOCK_HEADER = """\
@@ -183,24 +186,40 @@ def daemon_running(home: Path) -> bool:
 
 
 def missing_cli_requirement(home: Path) -> str | None:
+    """Returns why the `paseo` CLI cannot change plugins now, with the remedy."""
     # Install, enable and disable go through the daemon. Asking `paseo daemon
     # status` instead would, with no daemon, reach the AppImage on Linux, which
     # prints app logs before the JSON and may open a window.
     if shutil.which("paseo") is None:
-        return "no `paseo` command on PATH"
+        # On a fresh Linux machine `linux/paseo` installs it later in the same push.
+        return "no `paseo` command on PATH; push again once it is installed"
     if not daemon_running(home):
-        return "the Paseo daemon is not running"
+        return "the Paseo daemon is not running; open the Paseo app and push again"
     return None
 
 
 def run_capture(args: argparse.Namespace) -> int:
+    # Read the home dotman compares against, not PASEO_HOME, so pulling with
+    # PASEO_HOME pointed at a test daemon still captures this machine's plugins.
     shared_plugins_dir = Path(args.shared_plugins_dir).expanduser()
-    live = read_live_plugins(paseo_home())
+    live = read_live_plugins(Path(args.config_path).parent)
     local_only = sorted(plugin_id for plugin_id, state in live.items() if is_local_only(state, shared_plugins_dir))
     if local_only:
         print(f"paseo plugins: left out of the lock, local to this machine: {', '.join(local_only)}", file=sys.stderr)
     sys.stdout.write(render_lock({plugin_id: live[plugin_id] for plugin_id in live.keys() - set(local_only)}))
     return 0
+
+
+def run_guard(args: argparse.Namespace) -> int:
+    # Skips only when plugins are pending, so a push with Paseo closed and
+    # nothing to install shows no skip. dotman shows the first stderr line as
+    # the reason.
+    home = paseo_home()
+    missing = missing_cli_requirement(home)
+    if missing and plan_commands(read_lock(Path(args.lock)), read_live_plugins(home)):
+        print(missing, file=sys.stderr)
+        return GUARD_SKIP
+    return GUARD_ADMIT
 
 
 def run_check(args: argparse.Namespace) -> int:
@@ -218,14 +237,10 @@ def run_apply(args: argparse.Namespace) -> int:
     commands = plan_commands(locked, live)
     if not commands:
         return 0
-    # Warn instead of failing: on a fresh Linux machine `linux/paseo`, which
-    # installs the `paseo` command, depends on this package and runs after it, so
-    # a failure here would stop every push before the command exists. The probe
-    # keeps reporting the pending work, so each push retries.
+    # The guard admitted this push at planning time; the daemon may have stopped since.
     missing = missing_cli_requirement(home)
     if missing:
-        print(f"paseo plugins: skipped, {missing}; open the Paseo app and push again", file=sys.stderr)
-        return 0
+        raise PluginLockError(missing)
     for command in commands:
         print("+ " + " ".join(command), file=sys.stderr)
         subprocess.run(command, check=True)
@@ -236,13 +251,14 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     subcommands = parser.add_subparsers(dest="command", required=True)
     capture = subcommands.add_parser("capture", help="print the lock for the live plugin set")
+    capture.add_argument("config_path", help="live config.json in the Paseo home to read")
     capture.add_argument(
         "--shared-plugins-dir",
         required=True,
         help="directory plugins the repo ships; directory plugins elsewhere stay out of the lock",
     )
     capture.set_defaults(run=run_capture)
-    for name, run in (("check", run_check), ("apply", run_apply)):
+    for name, run in (("guard", run_guard), ("check", run_check), ("apply", run_apply)):
         subcommand = subcommands.add_parser(name)
         subcommand.add_argument("lock", help="repo plugins.lock.toml")
         subcommand.set_defaults(run=run)

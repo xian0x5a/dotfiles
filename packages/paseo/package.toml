@@ -50,14 +50,13 @@ path = "{{ vars.paseo.shared_plugins_dir }}"
 source = "files/paseo/plugin-settings"
 path = "~/.paseo/plugin-settings"
 
-# The installed plugin set: source and enabled state per plugin ID.
-# The live path is only a reference dotman needs; capture reads config.json and
-# plugins/sources.json from the Paseo home.
+# The installed plugin set: source and enabled state per plugin ID. Capture
+# reads config.json and, next to it, plugins/sources.json.
 [targets.f_paseo_plugins_lock_toml]
 sync_policy = "pull-only"
 source = "files/paseo/plugins.lock.toml"
 path = "~/.paseo/config.json"
-capture = '{{ UV_RUN }} "$DOTMAN_PACKAGE_ROOT/scripts/paseo_plugins.py" capture --shared-plugins-dir "{{ vars.paseo.shared_plugins_dir }}"'
+capture = '{{ UV_RUN }} "$DOTMAN_PACKAGE_ROOT/scripts/paseo_plugins.py" capture "$DOTMAN_LIVE_PATH" --shared-plugins-dir "{{ vars.paseo.shared_plugins_dir }}"'
 
 # Installs missing plugins and applies `enabled` from plugins.lock.toml. Declared
 # after the plugin directory so directory plugins exist before install.
@@ -66,4 +65,9 @@ sync_policy = "push-only"
 probe = '{{ UV_RUN }} "$DOTMAN_PACKAGE_ROOT/scripts/paseo_plugins.py" check "$DOTMAN_PACKAGE_ROOT/files/paseo/plugins.lock.toml"'
 
 [targets.paseo_plugins.hooks]
+# The CLI needs the daemon, which only the app starts, and on Linux the `paseo`
+# command from `linux/paseo`, which depends on this package and runs after it.
+# With plugins pending and either missing, skipping, not failing, lets a fresh
+# machine's first push finish; open the app and push again.
+guard_push = '{{ UV_RUN }} "$DOTMAN_PACKAGE_ROOT/scripts/paseo_plugins.py" guard "$DOTMAN_PACKAGE_ROOT/files/paseo/plugins.lock.toml"'
 pre_push = '{{ UV_RUN }} "$DOTMAN_PACKAGE_ROOT/scripts/paseo_plugins.py" apply "$DOTMAN_PACKAGE_ROOT/files/paseo/plugins.lock.toml"'
