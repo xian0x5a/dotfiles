@@ -6,7 +6,7 @@
   - When explaining a given text, use the source's exact wording as anchors so each point maps back to it.
 - ADHD friendly; Reduce noise, emphasise what matters
 - Format long responses into headed sections; put the answer first, without a heading.
-- In responses, link each file you cite or produce by its absolute path, as in [http.ts:42](/abs/path/http.ts:42): chat UIs resolve relative paths against the session cwd, so a file outside it won't open.
+- Link each file a response cites by absolute path: [http.ts:42](/abs/path/http.ts:42).
 - Structure responses as a pyramid (pyramid principle): lead with the claim, nest its support beneath. Write full sentences; keep causal chains in prose.
 - Requests for evaluation or advice authorize investigation and recommendations, not implementation.
 
