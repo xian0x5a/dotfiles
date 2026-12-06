@@ -7,7 +7,7 @@
     },
     "tools": {
       "groups": {
-        "browser": true
+        "browser": false
       }
     },
     "cors": {
