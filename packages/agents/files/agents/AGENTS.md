@@ -113,7 +113,7 @@ Applies to non-trivial changes.
 
 - Link parent/sub-issues natively in GitHub when both repositories are owned by the user.
 - Silent references (no timeline events on repositories not owned by the user): only when the user asks; follow `~/.agents/docs/github-silent-refs.md`.
-- Out-of-scope findings: in user-owned repos with issues enabled, file an issue per verified unfixed finding without asking; dedupe first, include evidence, list links in the handoff. Elsewhere, or if speculative, ask.
+- Out-of-scope findings: in user-owned repos with issues enabled, file an issue for each without asking; elsewhere, or if speculative, ask.
 
 ## Skill Management
 
