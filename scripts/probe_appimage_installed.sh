@@ -3,7 +3,7 @@
 set -eu
 
 usage() {
-    printf 'usage: %s --name <name> [--link-command] [--drop-no-sandbox]\n' "${0##*/}" >&2
+    printf 'usage: %s --name <name> [--link-command]\n' "${0##*/}" >&2
     exit 64
 }
 
@@ -15,18 +15,18 @@ set_appimage_paths
 
 desktop_entry=""
 [ ! -f "$record_path" ] || desktop_entry=$(head -n 1 "$record_path")
+integrated_stat=""
+[ ! -f "$integrated_stat_path" ] || integrated_stat=$(cat "$integrated_stat_path")
 
 missing=""
-[ -x "$appimage_path" ] || missing="$missing AppImage"
-if [ -n "$desktop_entry" ] && [ -f "$desktop_entry" ]; then
-    # An entry integrated before --drop-no-sandbox still turns the sandbox off,
-    # so re-integrate it.
-    if [ "$drop_no_sandbox" = true ] && grep -Eq '^Exec=.* --no-sandbox( |$)' "$desktop_entry"; then
-        missing="$missing sandboxed-desktop-entry"
-    fi
-else
-    missing="$missing desktop-entry"
+if [ ! -x "$appimage_path" ]; then
+    missing="$missing AppImage"
+# The app replaces its AppImage when it updates, and the new build may bundle
+# a different desktop entry or icons.
+elif [ "$(appimage_stat)" != "$integrated_stat" ]; then
+    missing="$missing current-integration"
 fi
+[ -f "$desktop_entry" ] || missing="$missing desktop-entry"
 if [ "$link_command" = true ] && [ "$(readlink -- "$command_path" || true)" != "$appimage_path" ]; then
     missing="$missing command-link"
 fi

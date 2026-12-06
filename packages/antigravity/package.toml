@@ -26,7 +26,7 @@ app_config_selectors = [
 # (Arch's default) run the sandbox without it, so --drop-no-sandbox removes it.
 [targets.antigravity_installed]
 sync_policy = "push-only"
-probe = '{% if os == "linux" %}{{ PROBE_APPIMAGE_INSTALLED }} --name antigravity --link-command --drop-no-sandbox{% elif os == "darwin" %}{{ PROBE_PACKAGES_INSTALLED }} antigravity{% endif %}'
+probe = '{% if os == "linux" %}{{ PROBE_APPIMAGE_INSTALLED }} --name antigravity --link-command{% elif os == "darwin" %}{{ PROBE_PACKAGES_INSTALLED }} antigravity{% endif %}'
 
 [targets.antigravity_installed.hooks]
 pre_push = '{% if os == "linux" %}url=$(sh "$DOTMAN_PACKAGE_ROOT/scripts/latest_appimage_url.sh" {{ cpu_arch }}) && {{ APPIMAGE_INSTALL }} --name antigravity --url "$url" --link-command --drop-no-sandbox{% elif os == "darwin" %}{{ INSTALL }} antigravity{% endif %}'

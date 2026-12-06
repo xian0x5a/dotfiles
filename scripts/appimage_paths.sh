@@ -4,8 +4,10 @@ appimage_dir=$HOME/Applications
 applications_dir=${XDG_DATA_HOME:-$HOME/.local/share}/applications
 icons_dir=${XDG_DATA_HOME:-$HOME/.local/share}/icons
 command_dir=$HOME/.local/bin
-# Per-AppImage list of installed desktop entry (first line) and icons, so
-# probes and re-integration never scan the shared applications/icons dirs.
+# Per-AppImage records: <name>.files lists the installed desktop entry (first
+# line) and icons, so probes and re-integration never scan the shared
+# applications/icons dirs; <name>.stat holds the AppImage's size and mtime at
+# its last integration.
 record_dir=${XDG_STATE_HOME:-$HOME/.local/state}/appimages
 
 # Sets $name, $url, $link_command, $drop_mime_types, and $drop_no_sandbox from
@@ -47,7 +49,8 @@ parse_appimage_args() {
   done
 }
 
-# Sets $appimage_path, $command_path, and $record_path for $name.
+# Sets $appimage_path, $command_path, $record_path, and $integrated_stat_path
+# for $name.
 set_appimage_paths() {
   case $name in
     "" | *[!A-Za-z0-9._-]*)
@@ -60,4 +63,12 @@ set_appimage_paths() {
   # the command stays lowercase like other CLIs.
   command_path=$command_dir/$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]')
   record_path=$record_dir/$name.files
+  integrated_stat_path=$record_dir/$name.stat
+}
+
+# Prints the AppImage's size and mtime, which change whenever the app replaces
+# the file with an update. -L follows a symlinked AppImage to the file the
+# updater replaces.
+appimage_stat() {
+  stat -L -c '%s %Y' -- "$appimage_path"
 }

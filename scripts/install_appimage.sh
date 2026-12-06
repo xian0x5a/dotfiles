@@ -3,7 +3,8 @@
 # Installs an AppImage that updates itself at ~/Applications/<name>.AppImage and
 # adds its desktop entry and icons. Only the first download is ours: afterwards
 # the app replaces that file in place, so an existing AppImage is never
-# re-downloaded, only re-integrated.
+# re-downloaded, only re-integrated, which the probe asks for once the file
+# changes.
 
 set -eu
 
@@ -75,8 +76,7 @@ install_desktop_entry() {
     # electron-builder's legacy AppImage runtime writes --no-sandbox into Exec,
     # which turns Chromium's sandbox off even where the kernel supports it.
     drop_no_sandbox_script=
-    # Loops so a repeated flag goes too; the probe matches any occurrence and
-    # would otherwise ask for re-integration on every push.
+    # Loops so a repeated flag goes too.
     [ "$drop_no_sandbox" = false ] || drop_no_sandbox_script='/^Exec=/{:a;s/ --no-sandbox\( \|$\)/\1/;ta;}'
     # Point Exec at the stable AppImage path, keeping upstream arguments.
     mkdir -p "$applications_dir"
@@ -96,6 +96,9 @@ install_icons() {
 }
 
 [ -x "$appimage_path" ] || download_appimage
+# Taken before extracting, so an update landing mid-integration leaves a
+# mismatch and the next push re-integrates.
+integrated_stat=$(appimage_stat)
 
 extract_dir=$(mktemp -d)
 trap 'rm -rf "$extract_dir"' EXIT
@@ -116,5 +119,8 @@ if [ "$link_command" = true ]; then
     mkdir -p "$command_dir"
     ln -sfn "$appimage_path" "$command_path"
 fi
+
+# Written last, so a failed integration keeps the old stat and the probe retries.
+printf '%s\n' "$integrated_stat" >"$integrated_stat_path"
 
 printf 'AppImage installed: %s\n' "$appimage_path" >&2

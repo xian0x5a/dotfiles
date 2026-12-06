@@ -53,10 +53,12 @@ Use `{{ PROBE_APPIMAGE_INSTALLED }}` / `{{ APPIMAGE_INSTALL }}` (Linux) for AppI
 pass `--name <name>` to both, `--url <url>` to install, and `--link-command` to both when the app should get `~/.local/bin/<name>`.
 Keep upstream's capitalization in `<name>` when the app looks for its own file by name; the command link is always lowercase.
 Pass `--drop-mime-types` to install when the app registers its own URL-handler entry at runtime, so the menu entry does not duplicate it in "Open with" choosers.
-Pass `--drop-no-sandbox` to both when upstream's desktop entry launches with `--no-sandbox`. electron-builder's legacy AppImage runtime writes that flag, and it turns Chromium's sandbox off even on kernels that support it. The probe then also reports an entry that still has the flag, so a push re-integrates entries from earlier installs.
+Pass `--drop-no-sandbox` to install when upstream's desktop entry launches with `--no-sandbox`. electron-builder's legacy AppImage runtime writes that flag, and it turns Chromium's sandbox off even on kernels that support it.
 Install puts the file at `~/Applications/<name>.AppImage`, adds the desktop entry and icons, and records them in `~/.local/state/appimages/<name>.files`. The probe and re-integration read that record instead of scanning shared directories.
+Install also saves the AppImage's size and mtime in `~/.local/state/appimages/<name>.stat`. Once the app replaces its AppImage, the probe sees them change, so the next push re-integrates the desktop entry and icons from the new build without re-downloading.
+The probe doesn't see install flags, so a changed flag applies at the app's next update; remove `<name>.stat` to apply it on the next push.
 Never re-download from a probe; the app owns later updates. Repacking or external updaters would fight the app's own updater.
-Renaming `<name>` makes a new install; remove the old one's recorded files, AppImage, and command link.
+Renaming `<name>` makes a new install; remove the old one's recorded files, its `.files` and `.stat` records, AppImage, and command link.
 
 Use package-local probes for custom or tool-managed installs:
 
