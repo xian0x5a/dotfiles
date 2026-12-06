@@ -101,6 +101,12 @@ window-rule {
 }
 
 window-rule {
+    // Paseo is a coding tool as well, so it opens next to T3 Code.
+    match app-id=r#"^Paseo$"#
+    open-on-workspace "main"
+}
+
+window-rule {
     // Agent-launched GUI apps must not interrupt the current task.
     match client-env=r#"^PI_CODING_AGENT=true$"#
     open-focused false
