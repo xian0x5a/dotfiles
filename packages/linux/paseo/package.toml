@@ -1,4 +1,4 @@
-description = "Linux CLI for the Paseo AppImage"
+description = "Linux CLI and desktop settings for the Paseo AppImage"
 
 depends = [
   "paseo",
@@ -10,3 +10,11 @@ depends = [
 source = "files/local/bin/paseo"
 path = "~/.local/bin/paseo"
 chmod = "755"
+
+# The whole file, `migrations` included: when `daemonStopOnQuitDefaultApplied`
+# is not true, the app resets `keepRunningAfterQuit` to false on launch, and the
+# CLI wrapper relies on that setting to keep the app's daemon after the window
+# closes. macOS keeps this file under ~/Library/Application Support/Paseo.
+[targets.f_config_paseo_desktop_settings_json]
+source = "files/config/Paseo/desktop-settings.json"
+path = "~/.config/Paseo/desktop-settings.json"
