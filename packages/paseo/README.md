@@ -17,13 +17,15 @@ Leave these off unless the change goes through the owning package:
 
 - `enableTerminalAgentHooks` rewrites `~/.claude/settings.json`, `~/.codex/hooks.json`, and adds an OpenCode plugin.
 - Installing Paseo skills copies `paseo-*` into `~/.agents/skills`, `~/.claude/skills`, and `~/.codex/skills`, and the daemon re-syncs them on every start.
-- The app's "Install CLI" action symlinks into `~/.local/bin` and edits `~/.zshrc`. Not needed, and on Linux harmful: it replaces the `linux/paseo` wrapper with a link to the AppImage, which brings back the extra windows.
+- The "Command line" switch under Settings → Integrations symlinks `paseo` into `~/.local/bin`, and adds that directory to your shell rc file when it is not on PATH. Not needed, and on Linux harmful: it replaces the `linux/paseo` wrapper with a link to the AppImage, which brings back the extra windows.
 
 ## Linux CLI
 
-`linux/paseo` installs `~/.local/bin/paseo`, a wrapper that runs the CLI bundled in the AppImage. Upstream links `paseo` to the AppImage itself, which starts the desktop app first, and the app treats any existing absolute directory argument as a project to open. So `paseo project create /abs/dir` opens a new window in the running app and exits 0 without running the command.
+`linux/paseo` installs `~/.local/bin/paseo`, a short wrapper that runs the official CLI script (`resources/bin/paseo`) from the AppImage mount of the running daemon, and the AppImage itself when no daemon runs. Upstream links `paseo` to the AppImage itself, which starts the desktop app first, and the app treats any existing absolute directory argument as a project to open. So `paseo project create /abs/dir` never runs: with the app open it opens a new window and exits 0.
 
-The wrapper runs the bundled Electron as plain Node (`ELECTRON_RUN_AS_NODE=1`), the way `.deb` and macOS installs run the CLI. The AppImage runtime mounts the file for each call and unmounts it once no process holds its keepalive pipe, and Node does not pass that pipe to child processes. The wrapper therefore hands it to the daemon supervisor that `paseo daemon start` launches, so the daemon survives the command. Processes the daemon starts do not get the pipe, so terminals kept by `paseo daemon stop --keep-terminals` end with that supervisor. The daemon the desktop app manages does not have this limit.
+Inside an AppImage the CLI script has no fixed path: it exists only under a mount the runtime creates on each launch and removes once no process holds its keepalive pipe. The daemon's supervisor holds that pipe, so its mount lasts as long as the daemon runs. The wrapper uses `PASEO_CLI`, which processes the daemon starts inherit, and otherwise finds the daemon through `$PASEO_HOME/paseo.pid` (`~/.paseo` by default).
+
+With no daemon, the AppImage takes the call as a fresh launch, as upstream's link does: a command with an absolute directory argument starts the app on that project instead of running, and the app's log lines come first on stdout, so don't parse that output. Turn on "Keep daemon running after quit" to keep the daemon, and the bug-free path, after closing the app. Start the daemon from the app: one that `paseo daemon start` launches from a shell inheriting `PASEO_CLI` runs from the app's mount without holding it, so it dies when the app quits. Once upstream stops treating arguments after a subcommand as a project to open, the AppImage link works for every command and the wrapper can go.
 
 `paseo .` and `paseo <dir>` look for the app at `/usr/bin/Paseo`, `/opt/Paseo/Paseo`, or `~/Applications/Paseo.AppImage`, which is why the file keeps upstream's capital P.
 

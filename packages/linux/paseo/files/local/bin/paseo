@@ -1,79 +1,40 @@
 #!/bin/sh
-# Runs the CLI bundled in the Paseo AppImage, the way upstream's
-# resources/bin/paseo does in .deb and macOS installs.
+# Runs the official CLI script (resources/bin/paseo) from the AppImage mount
+# the running Paseo daemon uses, or the AppImage itself when no daemon runs.
 #
-# Running the AppImage itself as `paseo` boots the desktop app first, and the
-# app reads any existing absolute directory argument as a project to open: it
-# hands the call to the running instance, which opens a new window, and the
-# command never runs. ELECTRON_RUN_AS_NODE=1 makes the bundled Electron plain
-# Node, so the desktop app never starts.
+# Upstream links `paseo` to the AppImage, which boots the desktop app first,
+# and the app reads any existing absolute directory argument as a project to
+# open: with the app already running, the call becomes a new window and the
+# command never runs. Inside an AppImage the CLI script has no fixed path; it
+# exists only under a mount the runtime creates per launch and removes once no
+# process holds its keepalive pipe. The daemon's supervisor holds that pipe,
+# so its mount lasts as long as the daemon runs.
 set -eu
 
-appimage=$HOME/Applications/Paseo.AppImage
-self=$(readlink -f -- "$0")
-
-# Runs inside this call's AppImage mount (APPDIR) and loads the CLI from there.
-#
-# The runtime unmounts once every process holding its keepalive pipe has
-# exited, and Node marks inherited fds close-on-exec. A detached child that
-# runs the bundled Node from the mount, such as the daemon supervisor that
-# `paseo daemon start` leaves running, would crash when this call exits, so it
-# gets the pipe too. Processes the supervisor starts in turn do not, so they
-# need it alive.
-#
-# It also removes the mount paths that AppRun and the runtime add to the
-# environment, so programs the CLI starts do not load libraries from a mount
-# that goes away.
-bootstrap='
-const path = require("node:path");
-const childProcess = require("node:child_process");
-const keepaliveFd = 3;
-const mount = process.env.APPDIR;
-const resources = path.join(mount, "resources");
-const runner = path.join(resources, "app.asar.unpacked/dist/daemon/node-entrypoint-runner.js");
-const cli = path.join(resources, "app.asar/node_modules/@getpaseo/cli/dist/index.js");
-
-const spawn = childProcess.spawn;
-childProcess.spawn = function spawnKeepingMount(command, args, options) {
-  if (!Array.isArray(args)) {
-    options = args ?? options;
-    args = [];
-  }
-  if (command === process.execPath && options?.detached) {
-    const stdio = options.stdio ?? "pipe";
-    const fds = Array.isArray(stdio) ? [...stdio] : [stdio, stdio, stdio];
-    while (fds.length < 3) fds.push(undefined);
-    options = { ...options, stdio: [...fds, keepaliveFd] };
-  }
-  return spawn.call(this, command, args, options);
-};
-// The CLI imports spawn as an ES module binding.
-require("node:module").syncBuiltinESMExports();
-
-for (const name of ["APPDIR", "APPIMAGE", "ARGV0", "OWD"]) delete process.env[name];
-for (const name of ["PATH", "LD_LIBRARY_PATH", "XDG_DATA_DIRS", "GSETTINGS_SCHEMA_DIR"]) {
-  const value = process.env[name];
-  if (value === undefined) continue;
-  const kept = value.split(":").filter((entry) => entry !== mount && !entry.startsWith(mount + "/"));
-  if (kept.length > 0) process.env[name] = kept.join(":");
-  else delete process.env[name];
+# Accepts only upstream's CLI script, so a PASEO_CLI that points back at this
+# wrapper cannot exec it in a loop.
+is_cli_script() {
+  case $1 in
+    */resources/bin/paseo) [ -f "$1" ] && [ -x "$1" ] ;;
+    *) false ;;
+  esac
 }
 
-// argv[1] is the --no-sandbox sentinel; the rest are the caller arguments.
-process.argv = [process.execPath, runner, "node-script", cli, ...process.argv.slice(2)];
-require(runner).main().catch((error) => {
-  process.stderr.write(`${error?.stack ?? error}\n`);
-  process.exit(1);
-});
-'
+# Processes the daemon starts inherit PASEO_CLI, the CLI script in its mount;
+# it goes stale once that mount is gone.
+cli=${PASEO_CLI:-}
+if ! is_cli_script "$cli"; then
+  pid=$(sed -n 's/.*"pid": *\([0-9][0-9]*\).*/\1/p' "${PASEO_HOME:-$HOME/.paseo}/paseo.pid" 2>/dev/null || true)
+  daemon_exe=$(readlink "/proc/$pid/exe" 2>/dev/null || true)
+  cli=${daemon_exe%/*}/resources/bin/paseo
+fi
+if is_cli_script "$cli"; then
+  exec "$cli" "$@"
+fi
 
-# The AppImage runtime takes over the call when the first argument starting
-# with -- is --appimage-*; --disable-warning=DEP0040, as in upstream's shim,
-# always fills that slot, so caller arguments never reach the runtime.
-# AppRun puts --no-sandbox before all arguments when user namespaces are
-# unavailable, and Node rejects that flag. AppRun skips this when --no-sandbox
-# is already an argument; after `--`, Node passes it to the bootstrap instead.
-# Closing fd 3 makes the runtime's keepalive pipe land there, since it takes the
-# lowest free fd.
-exec env ELECTRON_RUN_AS_NODE=1 PASEO_NODE_ENV=production PASEO_CLI="$self" \
-  "$appimage" --disable-warning=DEP0040 -e "$bootstrap" -- --no-sandbox "$@" 3>&-
+# No daemon usually means the app is closed too, so the AppImage takes the call
+# as a fresh launch, as upstream's link does. A command with an absolute
+# directory argument then starts the app on that project instead of running.
+# A stale PASEO_CLI would otherwise reach a daemon started from here.
+unset PASEO_CLI
+exec "$HOME/Applications/Paseo.AppImage" "$@"
