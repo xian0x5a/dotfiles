@@ -88,7 +88,7 @@ Applies to non-trivial changes.
 ## Context Efficiency
 
 - Prefer targeted inspection over full-file reads: search first, then read only the relevant slices.
-- Keep noisy test, lint, and build output out of context: use a compact reporter, or redirect output to a temp file while keeping the exit code, then show only the summary on success and the focused diagnostics on failure.
+- Keep noisy test, lint, and build output out of context: read only the summary and any failures, and keep the exit code.
 
 ## Subagent Policy
 
