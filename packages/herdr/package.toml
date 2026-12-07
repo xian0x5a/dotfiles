@@ -20,6 +20,14 @@ probe = '{{ PROBE_COMMANDS_ON_PATH }} herdr-app'
 [targets.app_installed.hooks]
 pre_push = "curl -fsSL https://releases.herdr.dev/app/install.sh | sh"
 
+[targets.f_config_herdr_app_settings_json]
+source = "files/config/herdr-app/settings.json"
+path = "~/.config/herdr-app/settings.json"
+
+[targets.f_config_herdr_app_themes_gruvbox_material_json]
+source = "files/config/herdr-app/themes/gruvbox-material.json"
+path = "~/.config/herdr-app/themes/gruvbox-material.json"
+
 [targets.config]
 source = "files/config/herdr/config.toml"
 path = "~/.config/herdr/config.toml"

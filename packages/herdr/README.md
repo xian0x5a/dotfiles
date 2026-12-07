@@ -18,10 +18,25 @@ the app updates itself (Settings → Updates). The AUR
 `herdr-app-bin` package is not used because its root-owned `/usr/bin` install
 blocks those updates.
 
-The app's own config lives in `~/.config/herdr-app/` and is not tracked yet.
-The files worth tracking are `settings.json`, `keys.json`, `programs.json`,
-`AGENTS.local.md`, and your own `layouts/`, `mods/`, and `themes/`. The rest
-of that folder is app-written state.
+The app's own config lives in `~/.config/herdr-app/`. This package tracks
+`settings.json` (theme and fonts) and `themes/gruvbox-material.json`. Keys are
+left at the app defaults: once `keys.json` is edited, the app stops adding new
+default shortcuts to it on upgrade. Most of the rest of that folder is
+app-written state.
+
+`gruvbox-material` matches the Gruvbox Material palette of Ghostty, T3 Code
+and Paseo. Its terminal colors are Ghostty's built-in `Gruvbox Material Dark`
+plus the `#f1c2a6` cursor. Its surfaces follow the Paseo theme, with a darker
+`#1d2021` frame around `#282828` panes. The community gruvbox themes use
+classic Gruvbox instead.
+
+A theme picked in the app (menu or `app.theme`) is a per-layout click stored
+in untracked `layouts/.state/<layout>.json`, and it beats `settings.json`. If
+the theme does not change after a push, pick it again:
+
+```sh
+herdr-app do app.theme --name gruvbox-material
+```
 
 ## Neovim sidebar and file links
 
