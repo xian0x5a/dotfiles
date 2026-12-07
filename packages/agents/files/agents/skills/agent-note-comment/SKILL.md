@@ -19,7 +19,7 @@ An Agent Comment keeps the agent's voice visibly apart from the note's own conte
 ```
 
 The `_By:_` line is the only metadata line; the comment starts after the blank `>` line.
-Author format is `agent-<harness>-<model>-<reasoning>`, the same string the `journal` skill passes as `--author`; omit unknown parts rather than guess.
+Author format is `agent-<harness>-<model>-<reasoning>`; omit unknown parts rather than guess.
 Every line of the comment, blank lines included, starts with `>` so the callout stays one block.
 
 ## Placement

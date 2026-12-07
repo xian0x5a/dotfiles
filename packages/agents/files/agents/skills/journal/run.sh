@@ -10,6 +10,7 @@ Usage:
 Actions:
   print-path  Print the journal filesystem directory.
   create      Create an Obsidian journal entry with QuickAdd, reading Journal body from stdin.
+              Records the agent and host session ids found in the environment as `sessions`.
 
 Optional env:
   OBSIDIAN_JOURNAL_VAULT      Vault name (default: knowledgebase)
@@ -67,6 +68,43 @@ import sys
 vault_path = Path(sys.argv[1]).expanduser()
 journal_vault_relative_dir = Path(sys.argv[2])
 print((vault_path / journal_vault_relative_dir).resolve())
+PY
+}
+
+detect_sessions() {
+  # Prints a JSON list (a valid YAML flow sequence) of `<source>:<id>` items. An agent launched by
+  # another inherits its variables, so an outer agent of a different harness is recorded too; an outer
+  # agent of the same harness is lost, because the inner one overwrites the variable.
+  python3 - <<'PY'
+import json
+import os
+import sys
+
+# Variable names follow expo/agent-cli-detector's agent and host tables, plus the ones Pi and DSH set.
+AGENT_SESSION_ID_ENV_VARS = {
+    "claude": "CLAUDE_CODE_SESSION_ID",
+    "codex": "CODEX_THREAD_ID",
+    "pi": "PI_SESSION_ID",
+    "dsh": "DSH_SESSION_ID",
+    "antigravity": "ANTIGRAVITY_TRAJECTORY_ID",
+}
+HOST_SESSION_ID_ENV_VARS = {
+    "t3-code": "T3CODE_THREAD_ID",
+}
+
+
+def sessions_in(env_vars):
+    return [f"{source}:{os.environ[var]}" for source, var in env_vars.items() if os.environ.get(var)]
+
+
+agent_sessions = sessions_in(AGENT_SESSION_ID_ENV_VARS)
+if not agent_sessions:
+    print(
+        f"warning: no agent session id in {', '.join(AGENT_SESSION_ID_ENV_VARS.values())}; "
+        "add this harness's session id variable to AGENT_SESSION_ID_ENV_VARS in run.sh",
+        file=sys.stderr,
+    )
+print(json.dumps(agent_sessions + sessions_in(HOST_SESSION_ID_ENV_VARS)))
 PY
 }
 
@@ -189,12 +227,15 @@ create_journal() {
   # Agent Journal writes these values into YAML; quote string scalars before QuickAdd substitutes them.
   local highlight_yaml_scalar="$(quote_yaml_string_scalar "$highlight")"
   local author_yaml_scalar="$(quote_yaml_string_scalar "$author")"
+  local sessions_yaml_sequence
+  sessions_yaml_sequence="$(detect_sessions)"
 
   if ! quickadd_output="$(obsidian vault="$vault" quickadd:run \
     choice="$quickadd_choice" \
     value-Highlight="$highlight_yaml_scalar" \
     value-Importance="$importance" \
     value-Author="$author_yaml_scalar" \
+    value-Sessions="$sessions_yaml_sequence" \
     value-Journal="$journal" \
     value-JournalName="$journal_name" 2>&1)"; then
     printf '%s\n' "$quickadd_output" >&2

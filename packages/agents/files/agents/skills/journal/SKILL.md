@@ -72,20 +72,25 @@ Each entry must preserve its essential meaning inline. Do not rely on temporary 
 
 Pass `--author` explicitly; the helper does not detect it. The Agent Journal template writes it into the note during creation.
 
-Format: `agent-<harness>-<model>-<reasoning>`
+Format: `agent-<model>-<reasoning>`
 
-- `<harness>`: the agent harness (`pi`, `codex`, `claude`, ...)
 - `<model>`: model id without provider prefix (`deepseek-v4-pro`, not `deepseek/deepseek-v4-pro`)
 - `<reasoning>`: the current reasoning level (`high`, `medium`, ...)
 
-Never guess; omit unknown parts rather than invent them. Example: `agent-pi-deepseek-v4-pro-high`.
+Never guess; omit unknown parts rather than invent them. Example: `agent-deepseek-v4-pro-high`. The harness goes in `sessions`, not here.
+
+## Sessions
+
+The helper fills frontmatter `sessions` from the environment with one `<source>:<id>` item per source it finds: the agent harness (`claude`, `codex`, `pi`, `dsh`, `antigravity`) and the host app (`t3-code`).
+
+To recover reasoning an entry left out, follow its `sessions`. A harness id appears in the paths of that session's transcript files (`rg --files ~/.claude/projects ~/.codex/sessions ~/.codex/archived_sessions ~/.pi/agent/sessions ~/.dsh/sessions | rg <id>`); a Claude subagent shares its parent's id, and its own transcript sits under that session's `subagents/` folder. A `t3-code` id is a T3 Code thread (`t3_thread_read`). Transcripts stay on the machine that ran the session and expire, so the entry body still has to stand alone.
 
 ## Create
 
 Run the helper with journal body on stdin. No positional body argument exists.
 
 ```bash
-~/.agents/skills/journal/run.sh create --highlight "<Highlight>" --importance 2 --author "agent-pi-deepseek-v4-pro-high" <<'EOF'
+~/.agents/skills/journal/run.sh create --highlight "<Highlight>" --importance 2 --author "agent-deepseek-v4-pro-high" <<'EOF'
 <Journal>
 EOF
 ```
