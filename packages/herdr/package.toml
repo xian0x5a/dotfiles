@@ -7,6 +7,19 @@ probe = '{{ PROBE_COMMANDS_ON_PATH }} herdr'
 [targets.installed.hooks]
 pre_push = "curl -fsSL https://herdr.dev/install.sh | sh"
 
+# The desktop app is a separate product from the `herdr` TUI: a window client of
+# herdr-core. Upstream's installer is used instead of the AUR package because
+# it installs under the user's home (Linux: ~/.local/share/herdr-app; macOS:
+# ~/Applications/Herdr.app), where the in-app updater can replace it; the AUR
+# build sits in root-owned /usr/bin. The app then owns its own updates. The
+# installer also installs herdr-core (`hc`) when no core is present.
+[targets.app_installed]
+sync_policy = "push-only"
+probe = '{{ PROBE_COMMANDS_ON_PATH }} herdr-app'
+
+[targets.app_installed.hooks]
+pre_push = "curl -fsSL https://releases.herdr.dev/app/install.sh | sh"
+
 [targets.config]
 source = "files/config/herdr/config.toml"
 path = "~/.config/herdr/config.toml"

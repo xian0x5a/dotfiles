@@ -1,7 +1,27 @@
 # Herdr
 
-This package manages Herdr, reviewr, and the
-[herdr-nvim](https://github.com/jtnovellis/herdr-nvim) integration.
+This package manages Herdr, reviewr, the
+[herdr-nvim](https://github.com/jtnovellis/herdr-nvim) integration, and the
+Herdr desktop app.
+
+## Desktop app
+
+The [Herdr app](https://github.com/herdrdev/herdr-app) (`herdr-app`) is a
+separate product from the `herdr` TUI. It is a window client of herdr-core
+(`hc`), which keeps terminals and agents running after the window closes. It
+does not read `~/.config/herdr/config.toml`.
+
+The `app_installed` probe runs upstream's installer only when `herdr-app` is
+missing from `PATH`. The installer puts the app under the user's home and adds
+a launcher entry. It also installs herdr-core when no core exists. After that,
+the app updates itself (Settings → Updates). The AUR
+`herdr-app-bin` package is not used because its root-owned `/usr/bin` install
+blocks those updates.
+
+The app's own config lives in `~/.config/herdr-app/` and is not tracked yet.
+The files worth tracking are `settings.json`, `keys.json`, `programs.json`,
+`AGENTS.local.md`, and your own `layouts/`, `mods/`, and `themes/`. The rest
+of that folder is app-written state.
 
 ## Neovim sidebar and file links
 
