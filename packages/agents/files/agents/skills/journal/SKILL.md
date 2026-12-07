@@ -83,7 +83,7 @@ Never guess; omit unknown parts rather than invent them. Example: `agent-deepsee
 
 The helper fills frontmatter `sessions` from the environment with one `<source>:<id>` item per source it finds: the agent harness (`claude`, `codex`, `pi`, `dsh`, `antigravity`) and the host app (`t3-code`).
 
-To recover reasoning an entry left out, follow its `sessions`. A harness id appears in the paths of that session's transcript files (`rg --files ~/.claude/projects ~/.codex/sessions ~/.codex/archived_sessions ~/.pi/agent/sessions ~/.dsh/sessions | rg <id>`); a Claude subagent shares its parent's id, and its own transcript sits under that session's `subagents/` folder. A `t3-code` id is a T3 Code thread (`t3_thread_read`). Transcripts stay on the machine that ran the session and expire, so the entry body still has to stand alone.
+To recover reasoning an entry left out, follow its `sessions`. A harness id appears in the paths of that session's transcript files (`rg --files ~/.claude/projects ~/.codex/sessions ~/.codex/archived_sessions ~/.pi/agent/sessions ~/.dsh/sessions ~/.gemini/antigravity-cli | rg <id>`; an `antigravity` transcript is a SQLite `.db`); a Claude subagent shares its parent's id, and its own transcript sits under that session's `subagents/` folder. A `t3-code` id is a T3 Code thread (`t3_thread_read`). Transcripts stay on the machine that ran the session and expire, so the entry body still has to stand alone.
 
 ## Create
 

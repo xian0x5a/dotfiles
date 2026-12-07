@@ -80,13 +80,14 @@ import json
 import os
 import sys
 
-# Variable names follow expo/agent-cli-detector's agent and host tables, plus the ones Pi and DSH set.
+# Each variable holds the id that names that harness's transcript file. Antigravity (`agy`) also sets
+# ANTIGRAVITY_TRAJECTORY_ID, which names no file, so ANTIGRAVITY_CONVERSATION_ID is used instead.
 AGENT_SESSION_ID_ENV_VARS = {
     "claude": "CLAUDE_CODE_SESSION_ID",
     "codex": "CODEX_THREAD_ID",
     "pi": "PI_SESSION_ID",
     "dsh": "DSH_SESSION_ID",
-    "antigravity": "ANTIGRAVITY_TRAJECTORY_ID",
+    "antigravity": "ANTIGRAVITY_CONVERSATION_ID",
 }
 HOST_SESSION_ID_ENV_VARS = {
     "t3-code": "T3CODE_THREAD_ID",
