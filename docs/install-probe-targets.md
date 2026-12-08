@@ -56,6 +56,7 @@ Keep upstream's capitalization in `<name>` when the app looks for its own file b
 Pass `--drop-mime-types` to install when the app registers its own URL-handler entry at runtime, so the menu entry does not duplicate it in "Open with" choosers.
 Pass `--drop-no-sandbox` to install when upstream's desktop entry launches with `--no-sandbox`. electron-builder's legacy AppImage runtime writes that flag, and it turns Chromium's sandbox off even on kernels that support it.
 Install puts the file at `~/Applications/<name>.AppImage`, adds the desktop entry and icons, and records them in `~/.local/state/appimages/<name>.files`. The probe and re-integration read that record instead of scanning shared directories.
+Icons come from the AppImage's `usr/share/icons` tree. An AppImage without one (Alma's) gets its root `<Icon>.png`, or `<Icon>.svg` when there is no PNG, installed into `hicolor`; install fails if that PNG is not square at a size `hicolor` lists (16–512).
 Install also saves the AppImage's size and mtime in `~/.local/state/appimages/<name>.stat`. Once the app replaces its AppImage, the probe sees them change, so the next push re-integrates the desktop entry and icons from the new build without re-downloading.
 The probe doesn't see install flags, so a changed flag applies at the app's next update; remove `<name>.stat` to apply it on the next push.
 Never re-download from a probe; the app owns later updates. Repacking or external updaters would fight the app's own updater.

@@ -36,29 +36,75 @@ extract_metadata() {
         cd "$extract_dir"
         "$appimage_path" --appimage-extract '*.desktop' >/dev/null
         "$appimage_path" --appimage-extract 'usr/share/icons/*' >/dev/null
+        # The runtime's * stops at /, so these extract only root-level icons.
+        "$appimage_path" --appimage-extract '*.png' >/dev/null
+        "$appimage_path" --appimage-extract '*.svg' >/dev/null
     )
 }
 
 # Sets $source_entry and $icon_files (relative to $icon_root), failing before
 # anything installed is touched.
 locate_metadata() {
-    source_entry=$(find "$extract_dir/squashfs-root" -maxdepth 1 -name '*.desktop')
+    squashfs_root=$extract_dir/squashfs-root
+    source_entry=$(find "$squashfs_root" -maxdepth 1 -name '*.desktop')
     if [ "$(printf '%s\n' "$source_entry" | grep -c .)" -ne 1 ]; then
         printf 'error: expected one top-level desktop entry in %s\n' "$appimage_path" >&2
         exit 65
     fi
 
     icon_name=$(sed -n 's/^Icon=//p' "$source_entry" | head -n 1)
-    icon_root=$extract_dir/squashfs-root/usr/share/icons
+    icon_root=$squashfs_root/usr/share/icons
     icon_files=""
     if [ -n "$icon_name" ] && [ -d "$icon_root" ]; then
         icon_files=$(cd "$icon_root" && find . -path "*/apps/$icon_name.*")
     fi
-    # Only hicolor-style icon trees are supported; electron-builder always ships one.
-    if [ -z "$icon_files" ]; then
-        printf 'error: no usr/share/icons/*/apps/%s.* in %s\n' "$icon_name" "$appimage_path" >&2
+    # electron-builder always ships the icon tree; AppImages built otherwise,
+    # such as Alma's, may ship only the root icon the AppImage format requires.
+    [ -n "$icon_files" ] || stage_root_icon
+}
+
+# Size directories the hicolor theme lists. Icon loaders skip unlisted ones,
+# so an icon placed in, say, 1024x1024 would never show.
+hicolor_png_sizes='16x16 22x22 24x24 32x32 36x36 48x48 64x64 72x72 96x96 128x128 192x192 256x256 512x512'
+
+# Prints a PNG's <width>x<height>, which its IHDR chunk stores at byte 16 as
+# two big-endian 32-bit integers.
+png_size() {
+    od -An -tu1 -j16 -N8 -- "$1" | {
+        read -r w1 w2 w3 w4 h1 h2 h3 h4
+        printf '%sx%s\n' \
+            "$(((w1 << 24) | (w2 << 16) | (w3 << 8) | w4))" \
+            "$(((h1 << 24) | (h2 << 16) | (h3 << 8) | h4))"
+    }
+}
+
+# Copies the root <Icon>.png (or .svg when there is no PNG) into a hicolor
+# tree of its own, so install_icons handles it like a shipped tree. PNG comes
+# first because Qt shells render SVG icons without their CSS.
+stage_root_icon() {
+    root_icon=$squashfs_root/$icon_name
+    if [ -n "$icon_name" ] && [ -f "$root_icon.png" ]; then
+        root_icon=$root_icon.png
+        icon_size=$(png_size "$root_icon")
+        case " $hicolor_png_sizes " in
+            *" $icon_size "*) ;;
+            *)
+                printf 'error: root icon %s.png in %s is %s, not a hicolor size\n' "$icon_name" "$appimage_path" "$icon_size" >&2
+                exit 65
+                ;;
+        esac
+        icon_file=hicolor/$icon_size/apps/$icon_name.png
+    elif [ -n "$icon_name" ] && [ -f "$root_icon.svg" ]; then
+        root_icon=$root_icon.svg
+        icon_file=hicolor/scalable/apps/$icon_name.svg
+    else
+        printf 'error: no usr/share/icons/*/apps/%s.* or root %s.png/.svg in %s\n' "$icon_name" "$icon_name" "$appimage_path" >&2
         exit 65
     fi
+    icon_root=$extract_dir/root-icon
+    mkdir -p "$icon_root/${icon_file%/*}"
+    cp -L "$root_icon" "$icon_root/$icon_file"
+    icon_files=./$icon_file
 }
 
 # Removes what the previous integration recorded, so an upstream rename of the
