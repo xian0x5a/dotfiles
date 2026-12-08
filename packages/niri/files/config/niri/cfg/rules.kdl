@@ -78,12 +78,6 @@ window-rule {
 }
 
 window-rule {
-    // Paseo autostarts for its daemon, so the login window must not take focus.
-    match at-startup=true app-id=r#"^Paseo$"#
-    open-focused false
-}
-
-window-rule {
     match title=r#"(?i)^ChatGPT\b"#
     // ChatGPT `--app` web-app window; its title follows the page, so match app-id.
     match app-id=r#"chatgpt\.com"#

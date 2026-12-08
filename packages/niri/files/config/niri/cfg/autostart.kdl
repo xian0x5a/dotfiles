@@ -23,10 +23,6 @@ spawn-at-startup "obsidian"
 // Pin the menu entry installed by `install_appimage.sh`; the app also writes a hidden
 // `com.t3tools.T3Code.desktop` URL handler with the same name.
 spawn-at-startup "launch-desktop-app" "T3 Code" "^t3code[.]desktop$"
-// Paseo runs here for its app-managed daemon, which the `paseo` CLI wrapper needs
-// (packages/paseo/README.md). Launch via the AppImage desktop entry so it gets
-// `--class=Paseo` (app-id `Paseo`).
-spawn-at-startup "launch-desktop-app" "Paseo" "^Paseo[.]desktop$"
 // spawn-at-startup "launch-desktop-app" "Google AI Studio" "^chrome-.*-Default[.]desktop$"
 spawn-sh-at-startup "exec \"${TERMINAL:-ghostty}\" --title=logs-journalctl -e journalctl -f -n 20"
 // spawn-at-startup "niri" "msg" "action" "focus-workspace" "main"
