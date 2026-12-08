@@ -1,5 +1,10 @@
 description = "Herdr terminal workspace manager"
 
+[vars.herdr]
+# The zoom keys write `zoom`, which scales the whole app to fit each machine's
+# display, so it stays per-machine.
+app_settings_selectors = ["zoom"]
+
 [targets.installed]
 sync_policy = "push-only"
 probe = '{{ PROBE_COMMANDS_ON_PATH }} herdr'
@@ -23,6 +28,8 @@ pre_push = "curl -fsSL https://releases.herdr.dev/app/install.sh | sh"
 [targets.f_config_herdr_app_settings_json]
 source = "files/config/herdr-app/settings.json"
 path = "~/.config/herdr-app/settings.json"
+render = '{{ JSON_RENDER }} --selector-type retain --selectors {{ vars.herdr.app_settings_selectors|shell_args }}'
+capture = '{{ JSON_CAPTURE }} --selector-type remove --selectors {{ vars.herdr.app_settings_selectors|shell_args }}'
 
 [targets.f_config_herdr_app_themes_gruvbox_material_json]
 source = "files/config/herdr-app/themes/gruvbox-material.json"

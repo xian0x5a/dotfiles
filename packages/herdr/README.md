@@ -19,7 +19,8 @@ the app updates itself (Settings → Updates). The AUR
 blocks those updates.
 
 The app's own config lives in `~/.config/herdr-app/`. This package tracks
-`settings.json` (theme and fonts) and `themes/gruvbox-material.json`. Keys are
+`settings.json` (theme and fonts) and `themes/gruvbox-material.json`. The
+`zoom` setting stays per-machine, so each display keeps its own scale. Keys are
 left at the app defaults: once `keys.json` is edited, the app stops adding new
 default shortcuts to it on upgrade. Most of the rest of that folder is
 app-written state.
