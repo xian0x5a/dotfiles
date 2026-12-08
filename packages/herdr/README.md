@@ -25,6 +25,15 @@ left at the app defaults: once `keys.json` is edited, the app stops adding new
 default shortcuts to it on upgrade. Most of the rest of that folder is
 app-written state.
 
+`terminal_scroll_speed` is 1/3 so a wheel notch scrolls one line, as the TUI's
+`mouse_scroll_lines = 1` does. The setting multiplies a base the app does not
+expose: a wheel notch is 3 lines on Linux and macOS, and a Linux touchpad moves
+3× the finger distance. At 1/3 the Linux touchpad follows the fingers 1:1. A
+macOS touchpad starts at 1×, so it moves a third of the finger distance; the
+app has no separate touchpad setting. The long decimal is how the app writes
+1/3 back, so app saves do not show up as drift. Programs that read the mouse,
+such as agy, get one wheel event per notch and apply their own step.
+
 `gruvbox-material` matches the Gruvbox Material palette of Ghostty, T3 Code
 and Paseo. Its terminal colors are Ghostty's built-in `Gruvbox Material Dark`
 plus the `#f1c2a6` cursor. Its surfaces follow the Paseo theme, with a darker
