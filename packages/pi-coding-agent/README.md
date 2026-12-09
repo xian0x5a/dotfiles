@@ -21,3 +21,17 @@ the prompt until a codemode script looks them up. Its `workspace_open_browser` a
 in Claude Code (`permissions.deny`) and Antigravity (`disabledTools`).
 
 OAuth tokens (`mcp-auth.json`) and the server log (`mcp.log*`) stay untracked.
+
+## Local models
+
+`models.json` adds the `llama-swap` provider: the home server's llama-swap
+(`services` repo), reachable on the LAN at `llama.service.xianzzz.com`. The
+`apiKey` is a placeholder; Pi hides a provider without one, and llama-swap ignores it.
+
+`qwen4-35b` choices that the JSON cannot explain:
+
+- `thinkingLevelMap.off` is `"off"` because Pi sends no `reasoning_effort` for
+  off, and Qwen4's chat template then defaults to `high`. The template accepts
+  only `off`, `low`, `high` and `xhigh`, so the map hides `minimal` and `medium`.
+- Images resize to at most 1568 px: the server encodes images on the CPU, and a
+  2000 px screenshot (Pi's default limit) takes about 10 s and 2,100 tokens.

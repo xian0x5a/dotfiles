@@ -5,7 +5,8 @@
   ],
   "enabledModels": [
     "deepseek/deepseek-v4-pro",
-    "deepseek/deepseek-flash"
+    "deepseek/deepseek-flash",
+    "llama-swap/qwen4-35b"
   ],
   "theme": "system",
   "compaction": {

@@ -1,3 +1,32 @@
 {
-  "providers": {}
+  "$schema": "https://pi.dev/schemas/models.schema.json",
+  "providers": {
+    "llama-swap": {
+      "name": "llama-swap",
+      "baseUrl": "https://llama.service.xianzzz.com/v1",
+      "api": "openai-completions",
+      "apiKey": "unused",
+      "models": [
+        {
+          "id": "qwen4-35b",
+          "name": "Qwen4 35B-A3B (local)",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "off": "off",
+            "minimal": null,
+            "medium": null,
+            "xhigh": "xhigh"
+          },
+          "input": ["text", "image"],
+          "inputLimits": {
+            "images": {
+              "resize": { "maxWidth": 1568, "maxHeight": 1568 }
+            }
+          },
+          "contextWindow": 131072,
+          "maxTokens": 32768
+        }
+      ]
+    }
+  }
 }
