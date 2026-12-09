@@ -23,7 +23,7 @@
               "resize": { "maxWidth": 1568, "maxHeight": 1568 }
             }
           },
-          "contextWindow": 131072,
+          "contextWindow": 204800,
           "maxTokens": 32768
         }
       ]
