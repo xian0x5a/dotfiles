@@ -82,7 +82,7 @@ Applies to non-trivial changes.
 
 - Match verification cost to the change. When a test, fixture, or checker would outweigh the change it guards, verify by running the change and checking its output, and say so in the handoff.
 - When a change warrants tests, have an independent agent write them. For a bug fix, it writes the regression test before the fix and sees it fail for the expected reason; that test replaces the post-fix test.
-- Then have another independent agent review the final change before shipping.
+- Then have another independent agent review the final changes before shipping.
 - When writing or running tests, or when one fails, follow `~/.agents/docs/verification.md`.
 
 ## Context Efficiency
