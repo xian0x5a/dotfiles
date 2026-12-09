@@ -19,6 +19,7 @@ path = "~/.agents"
 [targets.d_agents.ignore]
 patterns = [
   "artifacts/",
+  "state/",
   "tools/",
 ]
 # Skills installed by `npx skills` are tracked only by the lock file below.
