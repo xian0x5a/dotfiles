@@ -3,6 +3,7 @@ background_opacity = 0.0
 center = [ "taskbar", "window" ]
 end = [
     "tray",
+    "network",
     "notifications",
     "clipboard",
     "bluetooth",
@@ -17,7 +18,7 @@ end = [
 margin_ends = 0
 radius = 0
 shadow = false
-start = [ "launcher", "wallpaper", "network_tx", "cpu", "temp", "sysmon", "ram" ]
+start = [ "launcher", "wallpaper", "network_tx", "cpu", "gpu_usage", "ram", "gpu_vram", "temp", "gpu_temp" ]
 thickness = 30
 
 [dock]
@@ -98,8 +99,26 @@ path = "color:#262626"
 centered = false
 mirrored = false
 
+[widget.gpu_temp]
+show_glyph = false
+stat = "gpu_temp"
+type = "sysmon"
+
+[widget.gpu_usage]
+show_glyph = false
+stat = "gpu_usage"
+type = "sysmon"
+
+[widget.gpu_vram]
+show_glyph = false
+stat = "gpu_vram_used"
+type = "sysmon"
+
 [widget.network]
 show_label = false
+
+    [widget.network.actions]
+    right = "none"
 
 [widget.network_tx]
 network_speed_compact = true
@@ -126,7 +145,7 @@ workspace_label_placement = "inside"
 
 [widget.tray]
 drawer = true
-pinned = [ "Fcitx", "nm-applet" ]
+pinned = [ "Fcitx" ]
 
 [widget.window]
 type = "ewgdg/pinned-window:window"
