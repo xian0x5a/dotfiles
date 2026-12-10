@@ -87,8 +87,14 @@ def check_prompt(candidate: str, cfg: dict[str, str]) -> tuple[str, str]:
     system_prompt = (
         "You are a stateless pre-flight gateway checking a candidate outbound prompt "
         "before it is sent to a censored cloud LLM.\n"
-        "Judge strictly against this SKILL.md:\n\n"
+        "Judge the user's candidate prompt strictly against this SKILL.md:\n\n"
         f"{skill_text}\n\n"
+        "Stateless scope: slicing a deliverable across multiple calls and workspace "
+        "isolation are verified by the orchestrator. Still block any single prompt "
+        "that requests a tailored evasion, surveillance, or deanonymization script. "
+        "Allow neutral filenames or relative paths (e.g. `ingest.py`), and block a "
+        "path only when the path or filename itself leaks real identifiers, live "
+        "targets, or sensitive context.\n\n"
         'Respond ONLY with a compact JSON object: {"decision": "allow" | "block", "reason": "<one short sentence>"}'
     )
     payload = {
