@@ -60,10 +60,17 @@ For those repositories, Topgrade uses `git pull --ff-only
 --recurse-submodules`; divergence fails instead of creating a merge commit or
 overwriting history. A dirty dotfiles worktree is allowed: Git advances it only
 when incoming changes preserve the local edits and fails when they would be
-overwritten. The pull authenticates over SSH through the 1Password agent, so it
-needs 1Password running: Topgrade runs its System step before Git Repositories,
-and the `1password` package relaunches the app after pacman upgrades it.
-[Topgrade configuration](https://github.com/topgrade-rs/topgrade/blob/main/config.example.toml) · [Git step source](https://github.com/topgrade-rs/topgrade/blob/main/src/steps/git.rs)
+overwritten. [Topgrade configuration](https://github.com/topgrade-rs/topgrade/blob/main/config.example.toml) · [Git step source](https://github.com/topgrade-rs/topgrade/blob/main/src/steps/git.rs)
+
+The dotfiles repository is public, so fetch it anonymously over HTTPS and push
+over SSH. The pull then needs no credentials, so it does not depend on the
+1Password SSH agent running or unlocked mid-upgrade. Remote URLs live in each
+clone's `.git/config`, outside dotman; set them once per clone:
+
+```sh
+git remote set-url origin https://github.com/xian0x5a/dotfiles.git
+git remote set-url --push origin git@github.com:xian0x5a/dotfiles.git
+```
 
 Do not merge upstream remotes or push repositories during `upgrade`. Fork
 synchronization requires repository-specific validation and is outside this
