@@ -56,10 +56,10 @@ pre_push = "{{ INSTALL }} fzf bat fd eza zoxide ripgrep"
 
 [targets.terminal_workflow_tools_installed]
 sync_policy = "push-only"
-probe = "{{ PROBE_PACKAGES_INSTALLED }} tmux oh-my-posh"
+probe = '{{ PROBE_PACKAGES_INSTALLED }} tmux {% if os == "linux" %}oh-my-posh-bin{% else %}oh-my-posh{% endif %}'
 
 [targets.terminal_workflow_tools_installed.hooks]
-pre_push = "{{ INSTALL }} tmux oh-my-posh"
+pre_push = '{{ INSTALL }} tmux {% if os == "linux" %}oh-my-posh-bin{% else %}oh-my-posh{% endif %}'
 
 # trash-cli is Linux-only: on macOS Homebrew installs it keg-only and it trashes to
 # ~/.local/share/Trash, invisible to Finder; macOS ships /usr/bin/trash instead.

@@ -33,11 +33,10 @@ retries. The command must return a nonzero status when any step remains failed.
 ```toml
 # ~/.config/topgrade.toml
 [misc]
-# The package manager, not Topgrade's standalone updater, owns this executable.
-no_self_update = true
 ask_retry = true
 auto_retry = 0
-disable = ["containers"]
+# self_update: the package manager, not Topgrade's standalone updater, owns this executable.
+disable = ["containers", "self_update"]
 
 [linux]
 arch_package_manager = "paru"

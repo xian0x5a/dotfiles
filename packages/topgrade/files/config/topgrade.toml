@@ -1,10 +1,10 @@
 [misc]
-no_self_update = true
 ask_retry = true
 auto_retry = 0
 # antigravity: `antigravity --version` opens the app instead of printing a version, so topgrade fails to parse it.
 # gcloud: the pacman package blocks `gcloud components update`; paru updates it instead.
-disable = ["containers", "antigravity", "gcloud"]
+# self_update: topgrade is installed via pacman (topgrade-bin), so pacman owns updates.
+disable = ["containers", "antigravity", "gcloud", "self_update"]
 
 [linux]
 arch_package_manager = "paru"

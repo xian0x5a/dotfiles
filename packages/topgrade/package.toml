@@ -2,10 +2,10 @@ description = "Interactive workstation upgrade orchestration"
 
 [targets.topgrade_installed]
 sync_policy = "push-only"
-probe = "{{ PROBE_PACKAGES_INSTALLED }} topgrade"
+probe = '{{ PROBE_PACKAGES_INSTALLED }} {% if os == "linux" %}topgrade-bin{% else %}topgrade{% endif %}'
 
 [targets.topgrade_installed.hooks]
-pre_push = "{{ INSTALL }} topgrade"
+pre_push = '{{ INSTALL }} {% if os == "linux" %}topgrade-bin{% else %}topgrade{% endif %}'
 
 [targets.f_config_topgrade_toml]
 source = "files/config/topgrade.toml"
