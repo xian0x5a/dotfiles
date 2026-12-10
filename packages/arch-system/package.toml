@@ -8,6 +8,11 @@ yay_config_selectors = ["buildDir"]
 [hooks]
 pre_push = [
   'sh "$DOTMAN_REPO_ROOT/scripts/install_paru.sh"',
+  '{{ INSTALL }} pacman-contrib',
+]
+# Weekly paccache run keeps the last 3 versions of each repo package in /var/cache/pacman/pkg.
+post_push = [
+  '{{ ENSURE_SYSTEMD }} system paccache.timer',
 ]
 
 [targets.f_etc_pacman_conf]
