@@ -45,7 +45,6 @@ arch_package_manager = "paru"
 # Pull only explicitly selected repositories; never infer repositories from
 # shell, editor, or dotfiles locations.
 pull_predefined = false
-repos = ["~/Projects/dotfiles"]
 
 [cargo]
 git = true
@@ -53,14 +52,12 @@ git = true
 
 Topgrade's default Git step considers paths such as `~/.config/nvim` and shell
 configuration repositories. Disable predefined discovery so `upgrade` cannot
-broadly mutate configuration checkouts. Allowlist only the dotfiles repository:
-Git may update the repository, while `dotman push` remains the only operation
-that updates the live system from it.
-For those repositories, Topgrade uses `git pull --ff-only
+broadly mutate configuration checkouts; pull only repositories listed in
+`[git] repos`. Keep the dotfiles repository off that list: pull it by hand, and
+keep `dotman push` as the only operation that updates the live system from it.
+For listed repositories, Topgrade uses `git pull --ff-only
 --recurse-submodules`; divergence fails instead of creating a merge commit or
-overwriting history. A dirty dotfiles worktree is allowed: Git advances it only
-when incoming changes preserve the local edits and fails when they would be
-overwritten. [Topgrade configuration](https://github.com/topgrade-rs/topgrade/blob/main/config.example.toml) · [Git step source](https://github.com/topgrade-rs/topgrade/blob/main/src/steps/git.rs)
+overwriting history. [Topgrade configuration](https://github.com/topgrade-rs/topgrade/blob/main/config.example.toml) · [Git step source](https://github.com/topgrade-rs/topgrade/blob/main/src/steps/git.rs)
 
 Do not merge upstream remotes or push repositories during `upgrade`. Fork
 synchronization requires repository-specific validation and is outside this
