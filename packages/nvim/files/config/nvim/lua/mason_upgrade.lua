@@ -50,13 +50,22 @@ local function upgrade_installed_packages()
 	require("lazy").load({ plugins = { "mason.nvim" } })
 	local registry = require("mason-registry")
 	local installed_count, failures = 0, {}
+	-- Mason closes an install handle, so `is_installing()` turns false, before it
+	-- emits the result event. Count results against starts so the wait below
+	-- cannot return before the last result is recorded.
+	local started_count, finished_count = 0, 0
 	-- Registry-wide, so these also report installs LazyVim starts. Installs
 	-- complete asynchronously, so subscribing after load misses none.
+	registry:on("package:install:handle", function()
+		started_count = started_count + 1
+	end)
 	registry:on("package:install:success", function(package, receipt)
+		finished_count = finished_count + 1
 		installed_count = installed_count + 1
 		log(("Installed %s %s"):format(package.name, receipt:get_installed_package_version()))
 	end)
 	registry:on("package:install:failed", function(package, error)
+		finished_count = finished_count + 1
 		table.insert(failures, ("%s: %s"):format(package.name, vim.inspect(error)))
 	end)
 	update_registries(registry)
@@ -73,7 +82,7 @@ local function upgrade_installed_packages()
 	-- them too, since exiting nvim aborts in-flight installs.
 	local all_packages = registry.get_all_packages()
 	wait_for(function()
-		return not is_any_installing(all_packages)
+		return finished_count >= started_count and not is_any_installing(all_packages)
 	end, "package installs")
 	if #failures > 0 then
 		error("failed to install:\n" .. table.concat(failures, "\n"))
