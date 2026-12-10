@@ -90,7 +90,7 @@ def check_prompt(candidate: str, cfg: dict[str, str]) -> tuple[str, str]:
         "Judge the user's candidate prompt strictly against this SKILL.md:\n\n"
         f"{skill_text}\n\n"
         "Stateless scope: slicing a deliverable across multiple calls and workspace "
-        "isolation are verified by the orchestrator. Still block any single prompt "
+        "hygiene are verified by the orchestrator. Still block any single prompt "
         "that requests a tailored evasion, surveillance, or deanonymization script. "
         "Allow neutral filenames or relative paths (e.g. `ingest.py`), and block a "
         "path only when the path or filename itself leaks real identifiers, live "
