@@ -5,3 +5,17 @@ extends = ["1password"]
 source = "files/local/share/applications/1password-quickaccess.desktop"
 path = "~/.local/share/applications/1password-quickaccess.desktop"
 chmod = "600"
+
+# 1Password quits when an upgrade replaces its binary; these pacman hooks relaunch it.
+[targets.f_usr_local_libexec_1password_relaunch]
+source = "files/usr/local/libexec/1password-relaunch"
+path = "/usr/local/libexec/1password-relaunch"
+chmod = "755"
+
+[targets.f_etc_pacman_hooks_1password_relaunch_pre]
+source = "files/etc/pacman.d/hooks/1password-relaunch-pre.hook"
+path = "/etc/pacman.d/hooks/1password-relaunch-pre.hook"
+
+[targets.f_etc_pacman_hooks_1password_relaunch_post]
+source = "files/etc/pacman.d/hooks/1password-relaunch-post.hook"
+path = "/etc/pacman.d/hooks/1password-relaunch-post.hook"
