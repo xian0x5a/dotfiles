@@ -190,9 +190,9 @@ class AppImageSandbox:
         result = self.run_install("--url", "http://invalid.example/unused")
         assert result.returncode == 0, result.stderr
 
-    def probe(self) -> int:
+    def probe(self, *args: str) -> int:
         return subprocess.run(
-            [str(SH), str(PROBE_APPIMAGE), "--name", APP_NAME],
+            [str(SH), str(PROBE_APPIMAGE), "--name", APP_NAME, *args],
             env=self.env,
             capture_output=True,
             text=True,
@@ -376,3 +376,131 @@ def test_icon_tree_takes_precedence_over_the_root_icon_symlink(tmp_path: Path) -
         f"hicolor/512x512/apps/{APP_NAME}.png",
         f"hicolor/128x128/apps/{APP_NAME}.png",
     }
+
+
+PREFIX = "desktop-gpu-run --chromium"
+
+
+def install_with(sandbox: AppImageSandbox, *flags: str) -> subprocess.CompletedProcess[str]:
+    return sandbox.run_install(*flags, "--url", "http://invalid.example/unused")
+
+
+def test_exec_prefix_goes_before_the_appimage_in_exec_and_keeps_upstream_args(tmp_path: Path) -> None:
+    sandbox = AppImageSandbox(tmp_path)
+    sandbox.place_build(
+        "Example",
+        {
+            f"{APP_NAME}.desktop": (
+                f"[Desktop Entry]\nName=Example\nExec=example --foo %U\nTryExec=example\nIcon={APP_NAME}\n"
+            ).encode(),
+            f"usr/share/icons/hicolor/256x256/apps/{APP_NAME}.png": png_bytes(256, 256),
+        },
+    )
+
+    result = install_with(sandbox, "--exec-prefix", PREFIX)
+
+    assert result.returncode == 0, result.stderr
+    lines = sandbox.desktop_entry.read_text().splitlines()
+    assert f'Exec={PREFIX} "{sandbox.appimage_path}" --foo %U' in lines
+    assert f"TryExec={sandbox.appimage_path}" in lines
+
+
+def test_exec_prefix_with_link_command_writes_an_executable_wrapper_not_a_symlink(tmp_path: Path) -> None:
+    sandbox = AppImageSandbox(tmp_path)
+    sandbox.place_build("Example")
+
+    result = install_with(sandbox, "--link-command", "--exec-prefix", PREFIX)
+
+    assert result.returncode == 0, result.stderr
+    command = sandbox.home / ".local/bin" / APP_NAME
+    assert not command.is_symlink()
+    assert os.access(command, os.X_OK)
+    assert f'exec {PREFIX} "{sandbox.appimage_path}" "$@"' in command.read_text().splitlines()
+
+
+def test_wrapper_runs_the_prefix_with_the_appimage_and_forwarded_args(tmp_path: Path) -> None:
+    sandbox = AppImageSandbox(tmp_path)
+    sandbox.place_build("Example")
+    write_executable(sandbox.fake_bin / "fake-prefix", '#!/bin/sh\nfor a in "$@"; do echo "$a"; done\n')
+    install_with(sandbox, "--link-command", "--exec-prefix", "fake-prefix --mode")
+
+    result = subprocess.run(
+        [str(sandbox.home / ".local/bin" / APP_NAME), "one", "two"],
+        env=sandbox.env,
+        capture_output=True,
+        text=True,
+        timeout=SUBPROCESS_TIMEOUT_SECONDS,
+        check=False,
+    )
+
+    assert result.stdout.splitlines() == ["--mode", str(sandbox.appimage_path), "one", "two"]
+
+
+@pytest.mark.parametrize(
+    ("installed_with", "probed_with"),
+    [
+        ([], ["--exec-prefix", PREFIX]),
+        (["--exec-prefix", PREFIX], []),
+        (["--exec-prefix", PREFIX], ["--exec-prefix", "other-prefix"]),
+    ],
+    ids=["prefix-added", "prefix-removed", "prefix-changed"],
+)
+def test_probe_detects_exec_prefix_drift_in_desktop_entry_and_command(
+    tmp_path: Path, installed_with: list[str], probed_with: list[str]
+) -> None:
+    sandbox = AppImageSandbox(tmp_path)
+    sandbox.place_build("Example")
+    assert install_with(sandbox, "--link-command", *installed_with).returncode == 0
+    assert sandbox.probe("--link-command", *installed_with) == PROBE_CURRENT
+
+    assert sandbox.probe("--link-command", *probed_with) == PROBE_ACTION_NEEDED
+
+
+def test_probe_detects_a_command_wrapper_that_drifted_while_desktop_entry_matches(tmp_path: Path) -> None:
+    sandbox = AppImageSandbox(tmp_path)
+    sandbox.place_build("Example")
+    install_with(sandbox, "--link-command", "--exec-prefix", PREFIX)
+    (sandbox.home / ".local/bin" / APP_NAME).write_text("#!/bin/sh\nexec something-else\n")
+
+    assert sandbox.probe("--link-command", "--exec-prefix", PREFIX) == PROBE_ACTION_NEEDED
+
+
+def test_reinstall_swaps_command_between_symlink_and_wrapper_without_downloading(tmp_path: Path) -> None:
+    sandbox = AppImageSandbox(tmp_path)
+    sandbox.place_build("Example")
+    write_executable(sandbox.fake_bin / "curl", "#!/bin/sh\nexit 1\n")  # any download attempt fails
+    command = sandbox.home / ".local/bin" / APP_NAME
+
+    assert install_with(sandbox, "--link-command").returncode == 0
+    assert command.is_symlink()
+
+    assert install_with(sandbox, "--link-command", "--exec-prefix", PREFIX).returncode == 0
+    assert not command.is_symlink() and os.access(command, os.X_OK)
+    assert sandbox.probe("--link-command", "--exec-prefix", PREFIX) == PROBE_CURRENT
+
+    assert install_with(sandbox, "--link-command").returncode == 0
+    assert command.is_symlink() and command.readlink() == sandbox.appimage_path
+    assert sandbox.probe("--link-command") == PROBE_CURRENT
+
+
+def test_multiline_exec_prefix_is_rejected(tmp_path: Path) -> None:
+    sandbox = AppImageSandbox(tmp_path)
+    sandbox.place_build("Example")
+
+    result = install_with(sandbox, "--exec-prefix", "first\nsecond")
+
+    assert result.returncode == 64
+    assert "single-line" in result.stderr
+    assert not sandbox.desktop_entry.exists()
+
+
+def test_exec_prefix_escapes_sed_metacharacters(tmp_path: Path) -> None:
+    sandbox = AppImageSandbox(tmp_path)
+    sandbox.place_build("Example")
+    tricky = r"env FOO=a&b|c\d runner"
+
+    result = install_with(sandbox, "--link-command", "--exec-prefix", tricky)
+
+    assert result.returncode == 0, result.stderr
+    assert f'Exec={tricky} "{sandbox.appimage_path}" --no-sandbox %U\n' in sandbox.desktop_entry.read_text()
+    assert sandbox.probe("--link-command", "--exec-prefix", tricky) == PROBE_CURRENT

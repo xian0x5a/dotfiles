@@ -1,0 +1,31 @@
+#!/bin/sh
+# Run a desktop application on the secondary GPU (`vars.desktop_gpu`) on
+# dual-GPU Linux hosts. Pass `--chromium` before the command for Chromium /
+# Electron Wayland clients so they open `desktop_gpu`'s render node instead of
+# following the compositor's `render_gpu` dmabuf feedback.
+set -eu
+
+chromium=false
+if [ "${1:-}" = "--chromium" ]; then
+    chromium=true
+    shift
+fi
+
+if [ "$#" -lt 1 ]; then
+    printf 'usage: %s [--chromium] <command> [<arg>...]\n' "${0##*/}" >&2
+    exit 64
+fi
+
+cmd=$1
+shift
+{% if vars.desktop_gpu.pci != vars.render_gpu.pci and vars.desktop_gpu.egl_vendor -%}
+export __EGL_VENDOR_LIBRARY_FILENAMES="{{ vars.desktop_gpu.egl_vendor }}"
+{% if vars.desktop_gpu.dri_prime -%}
+export DRI_PRIME="{{ vars.desktop_gpu.dri_prime }}"
+{% endif -%}
+export _DESKTOP_GPU_OFFLOAD=1
+if [ "$chromium" = true ]; then
+    exec "$cmd" "--render-node-override=/dev/dri/by-path/pci-{{ vars.desktop_gpu.pci }}-render" "$@"
+fi
+{% endif -%}
+exec "$cmd" "$@"

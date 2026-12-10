@@ -1,0 +1,6 @@
+#!/bin/sh
+runner="$HOME/.local/bin/desktop-gpu-run"
+if [ -x "$runner" ]; then
+    exec "$runner" /usr/bin/ghostty "$@"
+fi
+exec /usr/bin/ghostty "$@"

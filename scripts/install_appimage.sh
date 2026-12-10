@@ -9,7 +9,7 @@
 set -eu
 
 usage() {
-    printf 'usage: %s --name <name> [--link-command] [--drop-mime-types] [--drop-no-sandbox] (--url <url> | --url-command <command> [<arg>...])\n' "${0##*/}" >&2
+    printf 'usage: %s --name <name> [--link-command] [--drop-mime-types] [--drop-no-sandbox] [--exec-prefix <prefix>] (--url <url> | --url-command <command> [<arg>...])\n' "${0##*/}" >&2
     exit 64
 }
 
@@ -127,10 +127,11 @@ install_desktop_entry() {
     drop_no_sandbox_script=
     # Loops so a repeated flag goes too.
     [ "$drop_no_sandbox" = false ] || drop_no_sandbox_script='/^Exec=/{:a;s/ --no-sandbox\( \|$\)/\1/;ta;}'
-    # Point Exec at the stable AppImage path, keeping upstream arguments.
+    # Point Exec at the stable AppImage path (with optional prefix), keeping upstream arguments.
+    exec_replacement=$(expected_desktop_exec | sed 's/[&|\\]/\\&/g')
     mkdir -p "$applications_dir"
     sed \
-        -e "s|^Exec=[^ ]*|Exec=\"$appimage_path\"|" \
+        -e "s|^Exec=[^ ]*|Exec=$exec_replacement|" \
         -e "s|^TryExec=.*|TryExec=$appimage_path|" \
         -e "$drop_mime_types_script" \
         -e "$drop_no_sandbox_script" \
@@ -173,7 +174,13 @@ update-desktop-database "$applications_dir"
 
 if [ "$link_command" = true ]; then
     mkdir -p "$command_dir"
-    ln -sfn "$appimage_path" "$command_path"
+    if [ -n "$exec_prefix" ]; then
+        expected_command_wrapper >"$command_path.part"
+        chmod 755 "$command_path.part"
+        mv -f "$command_path.part" "$command_path"
+    else
+        ln -sfn "$appimage_path" "$command_path"
+    fi
 fi
 
 # Written last, so a failed integration keeps the old stat and the probe retries.

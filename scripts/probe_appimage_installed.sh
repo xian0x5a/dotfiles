@@ -3,7 +3,7 @@
 set -eu
 
 usage() {
-    printf 'usage: %s --name <name> [--link-command]\n' "${0##*/}" >&2
+    printf 'usage: %s --name <name> [--link-command] [--exec-prefix <prefix>]\n' "${0##*/}" >&2
     exit 64
 }
 
@@ -18,6 +18,18 @@ desktop_entry=""
 integrated_stat=""
 [ ! -f "$integrated_stat_path" ] || integrated_stat=$(cat "$integrated_stat_path")
 
+desktop_exec_matches() {
+    EXPECTED="$1" awk '
+        BEGIN { expected = ENVIRON["EXPECTED"] }
+        /^Exec=/ {
+            val = substr($0, 6)
+            if (val == expected || index(val, expected " ") == 1) found = 1
+            exit
+        }
+        END { exit(found ? 0 : 1) }
+    ' "$2"
+}
+
 missing=""
 if [ ! -x "$appimage_path" ]; then
     missing="$missing AppImage"
@@ -26,9 +38,19 @@ if [ ! -x "$appimage_path" ]; then
 elif [ "$(appimage_stat)" != "$integrated_stat" ]; then
     missing="$missing current-integration"
 fi
-[ -f "$desktop_entry" ] || missing="$missing desktop-entry"
-if [ "$link_command" = true ] && [ "$(readlink -- "$command_path" || true)" != "$appimage_path" ]; then
-    missing="$missing command-link"
+if [ ! -f "$desktop_entry" ]; then
+    missing="$missing desktop-entry"
+elif ! desktop_exec_matches "$(expected_desktop_exec)" "$desktop_entry"; then
+    missing="$missing desktop-exec"
+fi
+if [ "$link_command" = true ]; then
+    if [ -n "$exec_prefix" ]; then
+        if [ -L "$command_path" ] || [ ! -x "$command_path" ] || [ "$(cat -- "$command_path" 2>/dev/null || true)" != "$(expected_command_wrapper)" ]; then
+            missing="$missing command-wrapper"
+        fi
+    elif [ "$(readlink -- "$command_path" || true)" != "$appimage_path" ]; then
+        missing="$missing command-link"
+    fi
 fi
 
 if [ -z "$missing" ]; then

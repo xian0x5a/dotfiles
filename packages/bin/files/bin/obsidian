@@ -3,4 +3,7 @@
 # which makes Electron start as plain Node instead of opening Obsidian.
 # Remove once T3 Code strips it from spawned agent environments.
 unset ELECTRON_RUN_AS_NODE
+if command -v desktop-gpu-run >/dev/null 2>&1; then
+    exec desktop-gpu-run --chromium /usr/bin/obsidian "$@"
+fi
 exec /usr/bin/obsidian "$@"

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=Obsidian
+# Route desktop launches through ~/bin/obsidian (desktop GPU offload and
+# ELECTRON_RUN_AS_NODE cleanup); the stock entry hardcodes /usr/bin/obsidian.
+Exec=obsidian %U
+Terminal=false
+Type=Application
+Icon=obsidian
+StartupWMClass=md.obsidian.Obsidian
+Comment=Obsidian
+MimeType=application/pdf;text/markdown;application/x-obsidian-canvas;application/x-obsidian-base;x-scheme-handler/obsidian;
+Categories=Office;

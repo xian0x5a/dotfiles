@@ -8,6 +8,13 @@ if [ -r "$dotfiles_core_env_path" ]; then
   . "$dotfiles_core_env_path"
 fi
 
+# Clear GUI-only desktop GPU offload vars inherited from a wrapped terminal or
+# editor (Ghostty, VS Code, T3 Code) so commands launched from the shell use
+# the default render GPU unless explicitly overridden.
+if [ "${_DESKTOP_GPU_OFFLOAD:-}" = "1" ]; then
+  unset __EGL_VENDOR_LIBRARY_FILENAMES DRI_PRIME _DESKTOP_GPU_OFFLOAD
+fi
+
 # uv
 # moved to .zprofile to avoid being included twice
 # export PATH="$HOME/.local/bin:$PATH"

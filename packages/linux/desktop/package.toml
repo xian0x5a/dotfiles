@@ -24,6 +24,35 @@ path = "~/.config/systemd/user/network-virtual-mic.service"
 source = "files/config/systemd/user/graphical-session-env-cleanup.service"
 path = "~/.config/systemd/user/graphical-session-env-cleanup.service"
 
+[targets.f_local_bin_desktop_gpu_run]
+source = "files/local/bin/desktop-gpu-run"
+path = "~/.local/bin/desktop-gpu-run"
+chmod = "755"
+preset = "jinja-patch"
+render = '{{ UV_RUN }} "$DOTMAN_REPO_ROOT/scripts/select_render_gpu.py" render "$DOTMAN_REPO_PATH"'
+
+[targets.f_local_bin_xdg_open]
+source = "files/local/bin/xdg-open"
+path = "~/.local/bin/xdg-open"
+chmod = "755"
+
+[targets.f_local_bin_ghostty]
+source = "files/local/bin/ghostty"
+path = "~/.local/bin/ghostty"
+chmod = "755"
+
+[targets.f_local_bin_code]
+source = "files/local/bin/code"
+path = "~/.local/bin/code"
+chmod = "755"
+
+[targets.f_local_share_applications_obsidian_desktop]
+source = "files/local/share/applications/obsidian.desktop"
+path = "~/.local/share/applications/obsidian.desktop"
+
+[targets.f_local_share_applications_obsidian_desktop.hooks]
+post_push = 'update-desktop-database "$HOME/.local/share/applications"'
+
 [hooks]
 pre_push = [
   "{{ INSTALL }} wl-clipboard",

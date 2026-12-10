@@ -1,0 +1,8 @@
+#!/bin/sh
+# Clear GUI-only desktop GPU offload vars when an offloaded app (Chrome,
+# Ghostty, VS Code, Obsidian, T3 Code) launches another app via xdg-open
+# (for example steam:// links or shell.openExternal).
+if [ "${_DESKTOP_GPU_OFFLOAD:-}" = "1" ]; then
+    unset __EGL_VENDOR_LIBRARY_FILENAMES DRI_PRIME _DESKTOP_GPU_OFFLOAD
+fi
+exec /usr/bin/xdg-open "$@"
