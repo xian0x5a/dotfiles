@@ -10,8 +10,8 @@ disable = ["containers", "antigravity", "gcloud", "self_update"]
 arch_package_manager = "paru"
 
 [git]
-# The dotfiles repo is pulled by hand, not by upgrade.
 pull_predefined = false
+repos = ["~/Projects/dotfiles"]
 
 [cargo]
 git = true
