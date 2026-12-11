@@ -42,8 +42,8 @@
 
 ## Web Access
 
-- Match the reader to who a site serves. Use curl or a fetch tool only on endpoints built or documented for programmatic clients: APIs, raw files, package registries, downloads, and agent-facing pages such as `llms.txt`. Open every page built for people in a real browser first, documentation included.
-- When a web search or fetch returns a missing, thin, or unsatisfying result, retry with a higher-fidelity approach, such as a real browser, before settling for it.
+- Read each resource through its intended client: use the interface its publisher offers to programs (API, CLI, feed, `llms.txt`, file download) when one exists, and open pages written for people in a real browser.
+- Escalate a thin or blocked search or read to a higher-fidelity channel before settling.
 
 ## Documentation
 
