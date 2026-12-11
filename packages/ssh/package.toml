@@ -1,18 +1,12 @@
-description = "SSH identity and client configuration"
-
-[targets.d_ssh]
-source = "files/ssh"
-path = "~/.ssh"
-chmod = "700"
-
-[targets.d_ssh.ignore]
-patterns = [
-  "known_hosts*",
-  "config",
-  "agent",
-]
+description = "SSH client configuration"
 
 [targets.f_ssh_config]
 source = "files/ssh/config"
 path = "~/.ssh/config"
 preset = "jinja-patch-editor"
+chmod = "600"
+
+[hooks]
+# dotman creates missing parent directories with the umask mode; ssh tooling
+# expects ~/.ssh to be private, so create and keep it at 700 before writing config.
+pre_push = 'mkdir -p -m 700 "$HOME/.ssh" && chmod 700 "$HOME/.ssh"'
