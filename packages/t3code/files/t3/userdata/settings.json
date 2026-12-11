@@ -9,6 +9,8 @@
   },
   "requireConnectDeviceApproval": true,
   "enableAgentBrowserAccess": false,
+  "providerDisplayNamesMigrated": true,
+  "githubStarPromptDismissed": true,
   "compactIdleThreads": true,
   "idleCompaction": "beforeCacheExpires",
   "autoResumeLimitedThreads": true,
@@ -18,7 +20,8 @@
     "pi": {
       "driver": "pi",
       "displayName": "Pi",
-      "enabled": true
+      "enabled": true,
+      "usageAccess": "allowed"
     },
     "dsh": {
       "driver": "acpRegistry",
@@ -41,6 +44,7 @@
       "driver": "claudeAgent",
       "displayName": "LeanClaude",
       "enabled": true,
+      "usageAccess": "allowed",
       "config": {
         "launchArgs": "--system-prompt-file ~/.claude/system-prompt.md"
       }
@@ -48,7 +52,12 @@
     "antigravity": {
       "driver": "antigravity",
       "displayName": "Antigravity",
-      "enabled": true
+      "enabled": true,
+      "usageAccess": "allowed"
+    },
+    "claudeAgent": {
+      "driver": "claudeAgent",
+      "usageAccess": "allowed"
     }
   }
 }
