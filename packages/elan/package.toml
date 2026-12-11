@@ -1,0 +1,8 @@
+description = "Lean toolchain manager (elan) bootstrap"
+
+[targets.elan_installed]
+sync_policy = "push-only"
+probe = 'bash "$DOTMAN_PACKAGE_ROOT/scripts/probe_elan.sh"'
+
+[targets.elan_installed.hooks]
+pre_push = 'bash "$DOTMAN_PACKAGE_ROOT/scripts/install_elan.sh"'
