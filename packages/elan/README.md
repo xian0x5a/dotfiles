@@ -28,6 +28,31 @@ elan toolchain gc --delete
 
 A project counts as known only after elan has run inside it once.
 
+## Agent workflows (Lean Beam)
+
+Lean 4.36+ toolchains bundle [Lean Beam](https://github.com/leanprover/lean-beam),
+providing `lean-beam` (CLI) and `lean-beam-mcp` (MCP) through elan's proxies in
+`~/.elan/bin`. The shared `lean-beam` skill is managed in the `agents` package
+(`npx skills`), covering speculative probes, branching handles, and zero-build
+module checkpoints for both CLI and MCP.
+
+`lean-beam-mcp` is intentionally not registered globally: this setup leaves
+elan with no default toolchain, and keeping it opt-in avoids starting a Lean
+MCP server in non-Lean sessions. Register it inside a Lean 4.36+ project when
+needed—for example, in Claude Code:
+
+```sh
+claude mcp add -s project lean-beam -- lean-beam-mcp
+```
+
+Use `-s local` instead in repositories where you do not want to write `.mcp.json`.
+Inside a project whose `lean-toolchain` pins Lean 4.36+, elan routes
+`lean-beam-mcp` to that toolchain's bundled server with the default `full`
+toolset (including branching handles); append `--toolset core` for the smaller
+authoring toolset. Do not run `lean-beam serve` (CLI) and `lean-beam-mcp`
+against the same project simultaneously, because their session caches are
+separate.
+
 ## Selection
 
 The `toolchain/lean` group is opt-in rather than part of `unix/base`. Track it

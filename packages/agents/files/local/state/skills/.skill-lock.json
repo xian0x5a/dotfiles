@@ -117,6 +117,12 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git"
     },
+    "lean-beam": {
+      "skillPath": "skills/lean-beam/SKILL.md",
+      "source": "leanprover/lean-beam",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/leanprover/lean-beam.git"
+    },
     "life-decision-guide": {
       "skillPath": "skills/life-decision-guide/SKILL.md",
       "source": "eternity4719/howtolivebetter",
