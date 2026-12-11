@@ -42,7 +42,7 @@
 
 ## Web Access
 
-- Read each resource through its intended client: use the interface its publisher offers to programs (API, CLI, feed, `llms.txt`, file download) when one exists, and open pages written for people in a real browser.
+- Read each resource through its intended client: the interface its publisher offers to programs (API, CLI, feed, `llms.txt`, file download) when one exists, otherwise a real browser.
 - Escalate a thin or blocked search or read to a higher-fidelity channel before settling.
 
 ## Documentation
