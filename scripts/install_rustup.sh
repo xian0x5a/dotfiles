@@ -50,7 +50,7 @@ install_rustup_with_upstream_installer() {
     exit 1
   fi
 
-  installer_script_path="$(mktemp "${TMPDIR:-/tmp}/rustup-init.XXXXXX.sh")"
+  installer_script_path="$(mktemp "${TMPDIR:-/tmp}/rustup-init.XXXXXX")"
   cleanup() {
     rm -f "${installer_script_path}"
   }

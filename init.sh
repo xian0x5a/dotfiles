@@ -52,7 +52,7 @@ prepend_path() {
 }
 
 run_installer_script() {
-  uv_installer_script_path="$(mktemp "${TMPDIR:-/tmp}/uv-install.XXXXXX.sh")"
+  uv_installer_script_path="$(mktemp "${TMPDIR:-/tmp}/uv-install.XXXXXX")"
 
   curl --proto '=https' -LsSf https://astral.sh/uv/install.sh -o "${uv_installer_script_path}"
   env UV_UNMANAGED_INSTALL="${default_uv_bin_dir}" UV_NO_MODIFY_PATH=1 sh "${uv_installer_script_path}"
@@ -77,7 +77,7 @@ generate_dotman_config_overlay() {
 
 install_dotman_manager_config() {
   dotman_manager_config_path="$(dotman_config_path)"
-  dotman_config_overlay_path="$(mktemp "${TMPDIR:-/tmp}/dotman-config-overlay.XXXXXX.toml")"
+  dotman_config_overlay_path="$(mktemp "${TMPDIR:-/tmp}/dotman-config-overlay.XXXXXX")"
 
   log "installing dotman manager config at ${dotman_manager_config_path}"
   mkdir -p "$(dirname -- "${dotman_manager_config_path}")"
