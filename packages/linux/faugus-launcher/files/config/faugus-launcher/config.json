@@ -11,7 +11,6 @@
     "start-maximized": "False",
     "start-fullscreen": "False",
     "smaller-banners": "False",
-    "wayland-driver": "True",
     "enable-hdr": "False",
     "language": "en_US",
     "logging-warning": "True",
@@ -35,7 +34,6 @@
     "logging-enabled": "False",
     "autostart-enabled": "False",
     "minimized-startup-enabled": "False",
-    "wow64-enabled": "True",
     "startup-window-size": "None",
     "splash-window-enabled": "True",
     "automatic-updates": "True",
@@ -70,5 +68,10 @@
     "interface-sounds-custom-cancel": "",
     "interface-sounds-custom-warning": "",
     "discord-rpc-enabled": "False",
-    "auto-hide-enabled": "False"
+    "auto-hide-enabled": "False",
+    "platform-icons-enabled": "False",
+    "wayland": "True",
+    "wow64": "True",
+    "whats-new-enabled": "True",
+    "hide-title-bar": "False"
 }
