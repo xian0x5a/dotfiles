@@ -78,12 +78,13 @@
 
 ## Verification
 
-Applies to non-trivial changes.
+Applies to non-trivial changes. The *implementer* changes production code; a test agent or reviewer performs only its own role and spawns no verification agents.
 
-- Match verification cost to the change. When a test, fixture, or checker would outweigh the change it guards, verify by running the change and checking its output, and say so in the handoff.
-- When a change warrants tests, have an independent agent write them. For a bug fix, it writes the regression test before the fix and sees it fail for the expected reason; that test replaces the post-fix test.
-- Then have another independent agent review the final changes before shipping.
-- When writing or running tests, or when one fails, follow `~/.agents/docs/verification.md`.
+- Before changing existing behavior, check dependent callers and tests, and run those tests after the change. Guard invariants at the cheapest layer that holds them: types or static checks, then fail-fast assertions or constraints in production code, then tests.
+- Match verification cost to risk: when static checks, production assertions, existing tests, and a direct run cover the change, stop without spawning a test agent and state how it was verified in the handoff.
+- The implementer writes no new tests and leaves existing assertions intact (mechanical rename/import updates only). When tests are warranted, run one independent test agent sequentially in the current checkout while the implementer waits—never in a separate worktree or branch: red-first for bugs reproducible on an existing seam, after implementation otherwise.
+- Have a reviewer separate from the implementer and test agent audit production changes and tests together before shipping. Collect test gaps across review rounds and resolve them in at most one final test-agent pass once fixes settle.
+- Follow `~/.agents/docs/verification.md` when briefing, writing, running, reviewing, or triaging tests, and include it in the test brief.
 
 ## Context Efficiency
 

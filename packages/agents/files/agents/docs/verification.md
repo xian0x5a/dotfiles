@@ -1,9 +1,11 @@
 # Verification
 
-Rules for writing, running, and triaging tests, reached from the Verification section of `~/.agents/AGENTS.md`.
+Rules for briefing, writing, running, reviewing, and triaging tests, reached from the Verification section of `~/.agents/AGENTS.md`.
 
-- When an independent test fails, decide whether the code or the test misreads the requirement, and fix that side.
-- Test observable behavior and stable contracts, not incidental implementation details. Tests should survive behavior-preserving refactors and rewrites; test internals only when they encode intentional, stable invariants.
-- Size tests to the change's risk, not its surface: one test per distinct behavior, at the highest stable layer that exposes it. Avoid overlapping tests. Prefer table-driven tests for input validation.
-- Use bounded test timeouts appropriate to the operation; distinguish slow tests from hung tests.
-- Run tests scoped to the change by default. Run the full suite only when the blast radius is wide, and if it is slow (>10s), only once when ready to finish.
+- **Briefing:** before a post-implementation test pass, the implementer commits the task's production changes. Give the test agent the requirement or bug symptom in its source's words, the public seam and changed signatures, production invariants already added, and the test file/command; leave out implementation rationale and diagnosis. The test agent may read any source, but expected values must come from the requirement, never the implementation's output.
+- **Proven red:** verify each new test fails on the expected assertion against code lacking the behavior—against pre-fix code when run red-first, otherwise by briefly breaking clean production files in place and running `git restore` (confirm no prod diff remains on return). If target production files have unrelated uncommitted edits, skip the in-place break and note it in the report.
+- **Invariants and sizing:** test observable behavior and stable contracts at the highest stable seam, sized to risk (one test per distinct behavior; at most one symptom-level regression test per bug; table-driven for input validation). Leave internal invariants to production assertions (debug-gated if expensive); flag missing ones for the implementer instead of testing internals. Use property-based tests only when a real spec law applies (round-trip, idempotence, conserved invariant, reference-model equivalence) and the repo already uses the library.
+- **Boundaries:** use real collaborators or in-memory fakes; mock only process boundaries (network, clock, external I/O), never the project's own modules. Tests should survive behavior-preserving refactors.
+- **Reviewing tests:** judge tests against the requirement, not the brief. Flag missing high-risk behavior guards and cut hollow, duplicate, or implementation-mirroring tests. Skip style nitpicks and coverage targets.
+- **Triaging failures:** decide whether production code or the test misreads the requirement—the implementer fixes code and the test agent fixes tests.
+- **Running tests:** use bounded timeouts appropriate to the operation (distinguish slow from hung). Run change-scoped tests by default; run the full suite only when blast radius is wide, and if slow (>10s), only once before finishing.
