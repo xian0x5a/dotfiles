@@ -1,6 +1,6 @@
 # Pre-flight cold-read gateway setup
 
-Optional local pre-flight check ([scripts/preflight.py](scripts/preflight.py)) that sends only the final candidate outbound prompt — never the real scenario — to a fast local model loaded with [SKILL.md](SKILL.md). Because it reads the prompt cold, it catches leaks caused by the orchestrator's curse of knowledge (stray adversarial framing, live targets, tailored surveillance/evasion scripts, mechanical triggers) without risking cloud probes.
+Local pre-flight check ([scripts/preflight.py](scripts/preflight.py)), mandatory before every dispatch once configured; the only permitted skip is `unconfigured` (exit `3`). It sends only the final candidate outbound prompt — never the real scenario — to a fast local model loaded with [SKILL.md](SKILL.md). Because it reads the prompt cold, it catches leaks caused by the orchestrator's curse of knowledge (stray adversarial framing, live targets, tailored surveillance/evasion scripts, mechanical triggers) without risking cloud probes.
 
 Cross-call reassembly (slicing a keep-local deliverable across multiple harmless-looking prompts) and workspace hygiene (ensuring sensitive files are not exposed via workspace metadata or adjacent scans) are still verified by the orchestrator; a stateless pre-flight check only inspects one candidate prompt's text at a time.
 
