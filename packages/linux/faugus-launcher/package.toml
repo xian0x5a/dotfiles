@@ -6,7 +6,7 @@ depends = [
 
 [vars.faugus_launcher]
 # Runtime state and the SteamGridDB credential stay live-local.
-config_selectors = ["donate-last", "playtime", "steamgriddb-api-key"]
+config_selectors = ["donate-last", "playtime", "steamgriddb-api-key", "whats-new-version"]
 
 [targets.f_config_faugus_launcher_config_json]
 source = "files/config/faugus-launcher/config.json"
