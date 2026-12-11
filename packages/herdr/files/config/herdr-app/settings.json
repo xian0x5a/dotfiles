@@ -3,6 +3,7 @@
     "enabled": true
   },
   "font": "CaskaydiaCove Nerd Font Mono",
+  "font_size": 19.0,
   "font_ligatures": false,
   "terminal_rtl": false,
   "terminal_line_height": 1.0,
