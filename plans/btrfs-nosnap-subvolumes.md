@@ -105,7 +105,7 @@ mount, update `docs/btrfs-layout.md`.
 - [x] Batch 2 ran at boot (23:33:45-23:34:37, 52 s): rsync compare clean,
   roots `755`/`700`/`755 xian:xian` as before, unit disabled itself. fstab
   backup: `/etc/fstab.bak-2026-12-11-233345`.
-- [ ] Steam library, one Proton game and Faugus tested by the user
+- [x] Steam library, one Proton game and Faugus tested by the user: no issues
 - [ ] Old `target/` dirs deleted
 - [ ] Batch 2/3 old contents removed (batch 3 only after issue #14), unit file
   `/etc/systemd/system/btrfs-batch2.service` removed
