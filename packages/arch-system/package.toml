@@ -31,6 +31,10 @@ path = "/etc/mkinitcpio.conf"
 source = "files/etc/tmpfiles.d/tmp.conf"
 path = "/etc/tmpfiles.d/tmp.conf"
 
+[targets.f_etc_coredump_size_conf]
+source = "files/etc/systemd/coredump.conf.d/size.conf"
+path = "/etc/systemd/coredump.conf.d/size.conf"
+
 [targets.f_etc_zram_generator_conf]
 source = "files/etc/systemd/zram-generator.conf"
 path = "/etc/systemd/zram-generator.conf"
