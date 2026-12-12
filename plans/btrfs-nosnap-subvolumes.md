@@ -111,6 +111,12 @@ mount, update `docs/btrfs-layout.md`.
   backup: `/etc/fstab.bak-2026-12-11-233345`.
 - [x] Steam library, one Proton game and Faugus tested by the user: no issues
 - [x] Old `target/` dirs deleted with `cargo clean`: niri 142G, codex-rs 16.6G
+- [x] Save backup (issue #14): Ludusavi package `linux/ludusavi`, daily user
+  timer, backups on the external drive (`/mnt/external/ludusavi-backup`, D1).
+  Catch-all entries copy every prefix's user profile and `user.reg`, because
+  the manifest skips unrecognized games (review finding). Run on 2026-12-12:
+  25 entries, 12G; restore preview reports all 18898 files `Same`. A failed
+  run sends a desktop notification.
 - [ ] Batch 3 old contents removed, after the save backup (issue #14)
 
 ## Surprises & Discoveries
@@ -178,8 +184,10 @@ mount, update `docs/btrfs-layout.md`.
 - Batch 2 runs at boot before user sessions instead of from a TTY: nothing
   writes to `~/.cache` then, and it rides the reboot the other batches need
   anyway (user choice B1).
-- Game saves inside Proton/Wine prefixes lose snapshot protection; a save
-  backup (Ludusavi) is tracked separately.
+- Game saves inside Proton/Wine prefixes lose snapshot protection; Ludusavi
+  backs them up daily to the external drive instead (issue #14, option D1:
+  always attached, no credentials; a NAS or cloud copy via rclone can be
+  layered on later without changing it).
 
 ## Outcomes & Retrospective
 
