@@ -1,4 +1,4 @@
-description = "Rust toolchain bootstrap"
+description = "Rust toolchain bootstrap and Cargo config"
 
 [targets.rustup_toolchain_ready]
 sync_policy = "push-only"
@@ -13,3 +13,7 @@ probe = 'bash "$DOTMAN_PACKAGE_ROOT/scripts/probe_cargo_update.sh"'
 
 [targets.cargo_update_installed.hooks]
 pre_push = "cargo install cargo-update"
+
+[targets.f_cargo_config_toml]
+source = "files/cargo/config.toml"
+path = "~/.cargo/config.toml"

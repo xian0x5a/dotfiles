@@ -1,0 +1,5 @@
+[build]
+# Intermediate build output (deps, incremental) goes to ~/.cache, which is its
+# own btrfs subvolume outside snapper snapshots; target/ keeps only the final
+# artifacts. A relative path here resolves from the parent of ~/.cargo, i.e. ~.
+build-dir = ".cache/cargo/build/{workspace-path-hash}"
