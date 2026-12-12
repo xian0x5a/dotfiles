@@ -1,0 +1,105 @@
+---
+runtime:
+  threads: ~
+  networkSecurity: safe
+release:
+  check: true
+manifest:
+  enable: true
+language: en-US
+theme: light
+roots:
+  - store: steam
+    path: ~/.local/share/Steam
+  - store: lutris
+    path: ~/.local/share/lutris
+    database: ~
+  - store: otherWine
+    path: ~/Games/prefixes/*
+  - store: otherWine
+    path: ~/Games/umu/*
+redirects: []
+backup:
+  path: /mnt/external/ludusavi-backup
+  ignoredGames: []
+  filter:
+    excludeStoreScreenshots: false
+    cloud:
+      exclude: false
+      epic: false
+      gog: false
+      origin: false
+      steam: false
+      uplay: false
+    ignoredPaths:
+      - "**/drive_c/users/steamuser/AppData/Local/dxvk"
+      - "**/drive_c/users/steamuser/AppData/Local/SquirrelTemp"
+      - "**/drive_c/users/steamuser/AppData/Local/Temp"
+    ignoredRegistry: []
+  toggledPaths: {}
+  toggledRegistry: {}
+  sort:
+    key: status
+    reversed: false
+  retention:
+    full: 2
+    differential: 6
+  format:
+    chosen: simple
+    zip:
+      compression: deflate
+    compression:
+      deflate:
+        level: 6
+      bzip2:
+        level: 6
+      zstd:
+        level: 10
+  onlyConstructive: false
+restore:
+  path: /mnt/external/ludusavi-backup
+  ignoredGames: []
+  toggledPaths: {}
+  toggledRegistry: {}
+  sort:
+    key: status
+    reversed: false
+  reverseRedirects: false
+scan:
+  showDeselectedGames: true
+  showUnchangedGames: true
+  showUnscannedGames: true
+cloud:
+  remote: ~
+  path: ludusavi-backup
+  synchronize: true
+apps:
+  rclone:
+    path: ""
+    arguments: "--fast-list --ignore-checksum"
+customGames:
+  - name: Steam launch options
+    files:
+      - <home>/.local/share/Steam/userdata/*/config/localconfig.vdf
+  - name: Proton prefixes (catch-all)
+    files:
+      - <home>/.local/share/Steam/steamapps/compatdata/*/pfx/user.reg
+      - <home>/.local/share/Steam/steamapps/compatdata/*/pfx/drive_c/users/steamuser/AppData/Local
+      - <home>/.local/share/Steam/steamapps/compatdata/*/pfx/drive_c/users/steamuser/AppData/LocalLow
+      - <home>/.local/share/Steam/steamapps/compatdata/*/pfx/drive_c/users/steamuser/AppData/Roaming
+      - <home>/.local/share/Steam/steamapps/compatdata/*/pfx/drive_c/users/steamuser/Documents
+      - <home>/.local/share/Steam/steamapps/compatdata/*/pfx/drive_c/users/steamuser/Saved Games
+  - name: Wine prefixes (catch-all)
+    files:
+      - <home>/Games/prefixes/*/user.reg
+      - <home>/Games/prefixes/*/drive_c/users/steamuser/AppData/Local
+      - <home>/Games/prefixes/*/drive_c/users/steamuser/AppData/LocalLow
+      - <home>/Games/prefixes/*/drive_c/users/steamuser/AppData/Roaming
+      - <home>/Games/prefixes/*/drive_c/users/steamuser/Documents
+      - <home>/Games/prefixes/*/drive_c/users/steamuser/Saved Games
+      - <home>/Games/umu/*/user.reg
+      - <home>/Games/umu/*/drive_c/users/steamuser/AppData/Local
+      - <home>/Games/umu/*/drive_c/users/steamuser/AppData/LocalLow
+      - <home>/Games/umu/*/drive_c/users/steamuser/AppData/Roaming
+      - <home>/Games/umu/*/drive_c/users/steamuser/Documents
+      - <home>/Games/umu/*/drive_c/users/steamuser/Saved Games

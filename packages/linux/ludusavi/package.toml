@@ -1,0 +1,30 @@
+description = "Ludusavi game save backups to the external drive on a daily timer"
+
+[targets.ludusavi_installed]
+sync_policy = "push-only"
+probe = '{{ PROBE_PACKAGES_INSTALLED }} ludusavi-bin'
+
+[targets.ludusavi_installed.hooks]
+pre_push = "{{ INSTALL }} ludusavi-bin"
+
+# Keep this file free of comments: the Ludusavi GUI rewrites it on every settings change.
+[targets.f_config_ludusavi_config_yaml]
+source = "files/config/ludusavi/config.yaml"
+path = "~/.config/ludusavi/config.yaml"
+
+[targets.f_config_systemd_user_ludusavi_backup_service]
+source = "files/config/systemd/user/ludusavi-backup.service"
+path = "~/.config/systemd/user/ludusavi-backup.service"
+
+[targets.f_config_systemd_user_ludusavi_backup_failed_service]
+source = "files/config/systemd/user/ludusavi-backup-failed.service"
+path = "~/.config/systemd/user/ludusavi-backup-failed.service"
+
+[targets.f_config_systemd_user_ludusavi_backup_timer]
+source = "files/config/systemd/user/ludusavi-backup.timer"
+path = "~/.config/systemd/user/ludusavi-backup.timer"
+
+[hooks]
+post_push = [
+  '{{ ENSURE_SYSTEMD }} user ludusavi-backup.timer',
+]

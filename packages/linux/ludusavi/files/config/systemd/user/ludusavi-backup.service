@@ -1,0 +1,16 @@
+[Unit]
+Description=Back up game saves with Ludusavi
+# A failed run would otherwise sit unnoticed in `systemctl --user --failed`.
+OnFailure=ludusavi-backup-failed.service
+
+[Service]
+Type=oneshot
+# --try-manifest-update: being offline must not skip the backup itself.
+# Ludusavi exits non-zero when it cannot create the backup folder (external
+# drive missing) or when any file fails to back up.
+ExecStart=/usr/bin/ludusavi --try-manifest-update backup --force
+Nice=10
+IOSchedulingClass=idle
+# A oneshot that hangs (say, on a stalled download) stays active, and the
+# timer does not start a unit that is still active.
+TimeoutStartSec=30min

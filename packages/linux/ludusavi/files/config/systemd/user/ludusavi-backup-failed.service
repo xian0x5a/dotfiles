@@ -1,0 +1,6 @@
+[Unit]
+Description=Notify that the Ludusavi game save backup failed
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/notify-send --urgency=critical --app-name=Ludusavi "Game save backup failed" "journalctl --user -u ludusavi-backup.service"
