@@ -53,8 +53,12 @@ then delete the old `target/` dirs (niri 128G, codex-rs 16G). uv needs no
 change: 0.13 clones (reflinks) by default, verified across subvolumes.
 
 Batch 3, games: `@games` -> `~/Games`, `@steamapps` ->
-`~/.local/share/Steam/steamapps` (quit Steam first). Still under discussion
-with the user; do not start without their go-ahead.
+`~/.local/share/Steam/steamapps`. Quit Steam (the client too, not just the
+game) and Faugus first. Copy with `cp -a --reflink=always` so a failed reflink
+stops the run instead of writing 1.4T. Test Steam, one Proton game and Faugus
+before reboot. Ordering O2 (tentative): run batch 3 first, set up the save
+backup (dotfiles issue #14) before deleting the hidden originals. Do not start
+without the user's go-ahead.
 
 After each batch: remove the hidden old contents through a `subvolid=5`
 mount, update `docs/btrfs-layout.md`.
@@ -117,11 +121,21 @@ mount, update `docs/btrfs-layout.md`.
 - No `@builds` and no symlinked `target/`: `cargo clean` deletes a symlinked
   `target` and the next build recreates it in place. cargo `build-dir` sends
   intermediates to `~/.cache` instead.
-- Tentative, still under discussion: Steam keeps its own library path
-  (`@steamapps` mount) rather than a second Steam library inside `@games`, so
-  there is no Steam-side migration to verify. A symlinked `steamapps` was
-  rejected: Steam runs the client and games inside pressure-vessel containers,
-  which must see the real path.
+- Steam keeps its single default library, with `@steamapps` mounted at its
+  path (option G3, agreed with the user and a Gemini Neon second opinion). No
+  path changes, so Steam's `downloading/` -> `common/` renames stay on one
+  mount, external tools keep their absolute game paths, and a reinstall needs
+  only the fstab line; Steam stores library paths only in the noisy
+  `libraryfolders.vdf`. Rejected:
+  - Second Steam library in `@games` (G1): Steam's "Move install folder" copies
+    bytes (no reflink) and breaks on mixed-case `DriverStore` dirs in Proton
+    prefixes (ValveSoftware/Proton#10270), and the library path must be re-added
+    after a reinstall.
+  - Bind mount from `@games` (G2): systemd orders binds by target, not source,
+    so a late `@games` mount binds the empty directory; the data also shows up
+    under two paths.
+  - Symlinked `steamapps`: Valve's Steam Linux Runtime known-issues doc warns
+    that symlinks crossing directories break the container.
 - Game saves inside Proton/Wine prefixes lose snapshot protection; a save
   backup (Ludusavi) is tracked separately.
 
