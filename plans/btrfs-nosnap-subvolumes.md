@@ -112,7 +112,9 @@ mount, update `docs/btrfs-layout.md`.
 - [x] Steam library, one Proton game and Faugus tested by the user: no issues
 - [x] Old `target/` dirs deleted with `cargo clean`: niri 142G, codex-rs 16.6G
 - [x] Save backup (issue #14): Ludusavi package `linux/ludusavi`, daily user
-  timer, backups on the external drive (`/mnt/external/ludusavi-backup`, D1).
+  timer, backups on the external drive (D1). The folder is the per-host var
+  `vars.ludusavi.backup_path` (here `/mnt/external/Backups/ludusavi`, in
+  local.toml); package guards skip the package where it is empty.
   Catch-all entries copy every prefix's user profile and `user.reg`, because
   the manifest skips unrecognized games (review finding). Run on 2026-12-12:
   25 entries, 12G; restore preview reports all 18898 files `Same`. A failed

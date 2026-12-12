@@ -20,7 +20,7 @@ roots:
     path: ~/Games/umu/*
 redirects: []
 backup:
-  path: /mnt/external/ludusavi-backup
+  path: {{ vars.ludusavi.backup_path }}
   ignoredGames: []
   filter:
     excludeStoreScreenshots: false
@@ -57,7 +57,7 @@ backup:
         level: 10
   onlyConstructive: false
 restore:
-  path: /mnt/external/ludusavi-backup
+  path: {{ vars.ludusavi.backup_path }}
   ignoredGames: []
   toggledPaths: {}
   toggledRegistry: {}
@@ -79,27 +79,39 @@ apps:
     arguments: "--fast-list --ignore-checksum"
 customGames:
   - name: Steam launch options
+    integration: override
     files:
-      - <home>/.local/share/Steam/userdata/*/config/localconfig.vdf
+      - "<home>/.local/share/Steam/userdata/*/config/localconfig.vdf"
+    registry: []
+    installDir: []
+    winePrefix: []
   - name: Proton prefixes (catch-all)
+    integration: override
     files:
-      - <home>/.local/share/Steam/steamapps/compatdata/*/pfx/user.reg
-      - <home>/.local/share/Steam/steamapps/compatdata/*/pfx/drive_c/users/steamuser/AppData/Local
-      - <home>/.local/share/Steam/steamapps/compatdata/*/pfx/drive_c/users/steamuser/AppData/LocalLow
-      - <home>/.local/share/Steam/steamapps/compatdata/*/pfx/drive_c/users/steamuser/AppData/Roaming
-      - <home>/.local/share/Steam/steamapps/compatdata/*/pfx/drive_c/users/steamuser/Documents
-      - <home>/.local/share/Steam/steamapps/compatdata/*/pfx/drive_c/users/steamuser/Saved Games
+      - "<home>/.local/share/Steam/steamapps/compatdata/*/pfx/user.reg"
+      - "<home>/.local/share/Steam/steamapps/compatdata/*/pfx/drive_c/users/steamuser/AppData/Local"
+      - "<home>/.local/share/Steam/steamapps/compatdata/*/pfx/drive_c/users/steamuser/AppData/LocalLow"
+      - "<home>/.local/share/Steam/steamapps/compatdata/*/pfx/drive_c/users/steamuser/AppData/Roaming"
+      - "<home>/.local/share/Steam/steamapps/compatdata/*/pfx/drive_c/users/steamuser/Documents"
+      - "<home>/.local/share/Steam/steamapps/compatdata/*/pfx/drive_c/users/steamuser/Saved Games"
+    registry: []
+    installDir: []
+    winePrefix: []
   - name: Wine prefixes (catch-all)
+    integration: override
     files:
-      - <home>/Games/prefixes/*/user.reg
-      - <home>/Games/prefixes/*/drive_c/users/steamuser/AppData/Local
-      - <home>/Games/prefixes/*/drive_c/users/steamuser/AppData/LocalLow
-      - <home>/Games/prefixes/*/drive_c/users/steamuser/AppData/Roaming
-      - <home>/Games/prefixes/*/drive_c/users/steamuser/Documents
-      - <home>/Games/prefixes/*/drive_c/users/steamuser/Saved Games
-      - <home>/Games/umu/*/user.reg
-      - <home>/Games/umu/*/drive_c/users/steamuser/AppData/Local
-      - <home>/Games/umu/*/drive_c/users/steamuser/AppData/LocalLow
-      - <home>/Games/umu/*/drive_c/users/steamuser/AppData/Roaming
-      - <home>/Games/umu/*/drive_c/users/steamuser/Documents
-      - <home>/Games/umu/*/drive_c/users/steamuser/Saved Games
+      - "<home>/Games/prefixes/*/user.reg"
+      - "<home>/Games/prefixes/*/drive_c/users/steamuser/AppData/Local"
+      - "<home>/Games/prefixes/*/drive_c/users/steamuser/AppData/LocalLow"
+      - "<home>/Games/prefixes/*/drive_c/users/steamuser/AppData/Roaming"
+      - "<home>/Games/prefixes/*/drive_c/users/steamuser/Documents"
+      - "<home>/Games/prefixes/*/drive_c/users/steamuser/Saved Games"
+      - "<home>/Games/umu/*/user.reg"
+      - "<home>/Games/umu/*/drive_c/users/steamuser/AppData/Local"
+      - "<home>/Games/umu/*/drive_c/users/steamuser/AppData/LocalLow"
+      - "<home>/Games/umu/*/drive_c/users/steamuser/AppData/Roaming"
+      - "<home>/Games/umu/*/drive_c/users/steamuser/Documents"
+      - "<home>/Games/umu/*/drive_c/users/steamuser/Saved Games"
+    registry: []
+    installDir: []
+    winePrefix: []

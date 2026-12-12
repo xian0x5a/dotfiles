@@ -1,12 +1,30 @@
 # Ludusavi
 
 A systemd user timer runs `ludusavi backup` once a day and writes game saves to
-`/mnt/external/ludusavi-backup`. A failed run sends a desktop notification.
+the folder in `vars.ludusavi.backup_path`, here `/mnt/external/Backups/ludusavi`.
+A failed run sends a desktop notification.
 
 The Steam library and `~/Games` sit on btrfs subvolumes that snapper does not
 snapshot (`docs/btrfs-layout.md`), so the saves inside their Proton and Wine
 prefixes have no other history. The backup folder is on the external drive so
 the saves survive the main disk dying.
+
+## Per-host backup folder
+
+The folder is a per-host var, set in the host's local override
+(`~/.config/dotman/repos/main/local.toml`, saved by host-configs):
+
+```toml
+[vars.ludusavi]
+backup_path = "/mnt/external/Backups/ludusavi"
+```
+
+The package default is empty, and package guards skip the whole package on a
+host that leaves it empty. Rendering an empty value is not safe: `path:` with
+no value makes Ludusavi back up into `~` on the main disk and exit 0.
+
+Close the Ludusavi GUI before pushing `config.yaml`: it rewrites the whole file
+on its next settings change, which can put back the values it loaded at start.
 
 ## What gets backed up
 
@@ -59,7 +77,7 @@ ludusavi restore --force "<game>"     # restore the latest backup of one game
 
 `ludusavi gui` also restores, and can pick an older backup. Restoring a
 catch-all puts back every prefix at once. For one game, copy its files by hand
-from `/mnt/external/ludusavi-backup/<catch-all>/backup-<time>/drive-0/`, which
+from `<backup_path>/<catch-all>/backup-<time>/drive-0/`, which
 mirrors the original paths as plain files. A differential backup holds only
 the files changed since its full backup; take the rest from the full one.
 

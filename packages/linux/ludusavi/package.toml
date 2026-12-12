@@ -1,4 +1,10 @@
-description = "Ludusavi game save backups to the external drive on a daily timer"
+description = "Ludusavi game save backups on a daily timer, to a per-host folder"
+
+[vars.ludusavi]
+# Set per host in local.toml (a folder off the main disk). Left empty, the guards
+# below skip the whole package: a missing path in config.yaml makes Ludusavi back
+# up into ~ on the main disk without any error.
+backup_path = ""
 
 [targets.ludusavi_installed]
 sync_policy = "push-only"
@@ -7,10 +13,12 @@ probe = '{{ PROBE_PACKAGES_INSTALLED }} ludusavi-bin'
 [targets.ludusavi_installed.hooks]
 pre_push = "{{ INSTALL }} ludusavi-bin"
 
-# Keep this file free of comments: the Ludusavi GUI rewrites it on every settings change.
+# Keep this file free of comments: the Ludusavi GUI rewrites it on every settings
+# change. Patch capture carries those edits back onto the template.
 [targets.f_config_ludusavi_config_yaml]
 source = "files/config/ludusavi/config.yaml"
 path = "~/.config/ludusavi/config.yaml"
+preset = "jinja-patch"
 
 [targets.f_config_systemd_user_ludusavi_backup_service]
 source = "files/config/systemd/user/ludusavi-backup.service"
@@ -25,6 +33,8 @@ source = "files/config/systemd/user/ludusavi-backup.timer"
 path = "~/.config/systemd/user/ludusavi-backup.timer"
 
 [hooks]
+guard_push = '{% if vars.ludusavi.backup_path %}true{% else %}echo "vars.ludusavi.backup_path is not set in local.toml" >&2; exit 100{% endif %}'
+guard_pull = '{% if vars.ludusavi.backup_path %}true{% else %}echo "vars.ludusavi.backup_path is not set in local.toml" >&2; exit 100{% endif %}'
 post_push = [
   '{{ ENSURE_SYSTEMD }} user ludusavi-backup.timer',
 ]
