@@ -92,9 +92,13 @@ mount, update `docs/btrfs-layout.md`.
   was down about 2.5 minutes. fstab backup: `/etc/fstab.bak-2026-12-11-201205`.
 - [x] Reboot (2026-12-11 23:33): all nine mounts back from their subvolumes,
   `findmnt --verify` clean, no failed units, all 11 Docker containers up.
-- [ ] Batch 1 old contents removed: compare old vs new first
-  (`rsync -aHAXn --itemize-changes` through a `subvolid=5` mount), since
-  PrivateTmp services keep writing to the old `/var/tmp` until they restart
+- [x] Batch 1 and 2 old contents removed (2026-12-12 00:04) by
+  `cleanup-hidden-originals.sh` (same artifacts dir): each hidden original was
+  emptied only after checking it is the directory under the live mount,
+  unchanged since its copy started (ctime), free of nested subvolumes, and,
+  for batch 1, without ACL/xattr differences from the copy (rsync). Docker:
+  5.5M entries, 264 entries differ from the live side (expected churn), no
+  attribute differences. `/etc/systemd/system/btrfs-batch2.service` removed.
 - [x] Batch 3 run and verified (2026-12-11 22:51, 29 s): copy took 14 s with
   no change in free space (reflink), rsync compare clean, both mounted from
   their subvolumes with `755 xian:xian`. fstab backup:
@@ -106,9 +110,8 @@ mount, update `docs/btrfs-layout.md`.
   roots `755`/`700`/`755 xian:xian` as before, unit disabled itself. fstab
   backup: `/etc/fstab.bak-2026-12-11-233345`.
 - [x] Steam library, one Proton game and Faugus tested by the user: no issues
-- [ ] Old `target/` dirs deleted
-- [ ] Batch 2/3 old contents removed (batch 3 only after issue #14), unit file
-  `/etc/systemd/system/btrfs-batch2.service` removed
+- [x] Old `target/` dirs deleted with `cargo clean`: niri 142G, codex-rs 16.6G
+- [ ] Batch 3 old contents removed, after the save backup (issue #14)
 
 ## Surprises & Discoveries
 
@@ -133,6 +136,13 @@ mount, update `docs/btrfs-layout.md`.
 - Once `daemon-reload` has seen new fstab lines, systemd can mount them on
   its own when a later job pulls in `local-fs.target`, so the script mounts
   first and reloads after, and its rollback finds mounts by mount table.
+- The batch 1 log rounds to whole seconds, and dockerd finished writing its
+  shutdown state (two containers force-killed after 10 s) in the same second
+  the copy began. The cleanup's ctime check flagged those 12 entries until it
+  used the journal's `docker.socket` close time (20:12:20.518649).
+- Deleting the hidden originals frees nothing at first and costs a few GB of
+  metadata: hourly snapshots of `@`/`@home` still reference the same extents,
+  and the space returns as those snapshots expire (about a week).
 - With `set -E`, the ERR trap also runs inside `$(...)` subshells; the rollback
   guards on `$BASHPID == $$` so only the main shell rolls back.
 
