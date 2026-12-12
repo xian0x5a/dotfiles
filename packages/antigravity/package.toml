@@ -59,8 +59,8 @@ path = "~/.gemini/GEMINI.md"
 # Points Antigravity at the agent-neutral skills. agy 1.5.16+ and the app
 # 2.36.0+ also read ~/.agents/skills on their own, but agy sessions started by
 # T3 Code don't (see README). agy 1.5.11 rejects `~/` in this file ("must be
-# an absolute path"), though its docs allow it, so the repo keeps `~/` and push
-# writes $HOME.
+# an absolute path"), though its docs allow it, so the repo keeps
+# `__USER_HOME__/` and push writes $HOME.
 [targets.f_gemini_config_skills_json]
 source = "files/gemini/config/skills.json"
 path = "~/.gemini/config/skills.json"

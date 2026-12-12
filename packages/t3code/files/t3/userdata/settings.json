@@ -46,7 +46,7 @@
       "enabled": true,
       "usageAccess": "allowed",
       "config": {
-        "launchArgs": "--system-prompt-file ~/.claude/system-prompt.md"
+        "launchArgs": "--system-prompt-file __USER_HOME__/.claude/system-prompt.md"
       }
     },
     "antigravity": {

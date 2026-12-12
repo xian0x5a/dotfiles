@@ -1,5 +1,5 @@
 {
-    "default-prefix": "~/Games/prefixes",
+    "default-prefix": "__USER_HOME__/Games/prefixes",
     "mangohud": "False",
     "gamemode": "False",
     "default-runner": "Proton-Wineland Latest",

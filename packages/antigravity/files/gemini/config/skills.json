@@ -1,7 +1,7 @@
 {
   "entries": [
     {
-      "path": "~/.agents/skills"
+      "path": "__USER_HOME__/.agents/skills"
     }
   ]
 }
