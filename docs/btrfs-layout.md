@@ -23,6 +23,9 @@ No swap partition.
 | `@postgres` | `/var/lib/postgres` | kept out of root snapshots; `+C` (no CoW) |
 | `@games` | `~/Games` | kept out of home snapshots; Wine/Proton prefixes |
 | `@steamapps` | `~/.local/share/Steam/steamapps` | kept out of home snapshots; Steam's default library |
+| `@downloads` | `~/Downloads` | kept out of home snapshots |
+| `@cache` | `~/.cache` | kept out of home snapshots; also Cargo's `build-dir` |
+| `@sandbox` | `~/sandbox` | kept out of home snapshots; scratch clones of other repos |
 | `@.snapshots` | `/.snapshots` | snapper `root` snapshot directory |
 | `@home/.snapshots` | not mounted | snapper `home` snapshot directory |
 

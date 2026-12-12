@@ -90,7 +90,8 @@ mount, update `docs/btrfs-layout.md`.
   overlay2 with 385 images, 23 volumes, all 11 containers back up; coredump cap
   installed (dotman reports the target in sync). Reflink copy used ~6G; Docker
   was down about 2.5 minutes. fstab backup: `/etc/fstab.bak-2026-12-11-201205`.
-- [ ] Reboot, confirm the mounts come back
+- [x] Reboot (2026-12-11 23:33): all nine mounts back from their subvolumes,
+  `findmnt --verify` clean, no failed units, all 11 Docker containers up.
 - [ ] Batch 1 old contents removed: compare old vs new first
   (`rsync -aHAXn --itemize-changes` through a `subvolid=5` mount), since
   PrivateTmp services keep writing to the old `/var/tmp` until they restart
@@ -101,8 +102,10 @@ mount, update `docs/btrfs-layout.md`.
 - [x] Batch 2 unit installed and enabled; runs at the next boot. Cargo
   `build-dir` deployed (dotman `main:rustup.f_cargo_config_toml`), confirmed:
   intermediates land in `~/.cache/cargo/build/<hash>`.
-- [ ] Reboot: batch 1-3 mounts back, batch 2 log clean, Steam/Proton/Faugus
-  tested
+- [x] Batch 2 ran at boot (23:33:45-23:34:37, 52 s): rsync compare clean,
+  roots `755`/`700`/`755 xian:xian` as before, unit disabled itself. fstab
+  backup: `/etc/fstab.bak-2026-12-11-233345`.
+- [ ] Steam library, one Proton game and Faugus tested by the user
 - [ ] Old `target/` dirs deleted
 - [ ] Batch 2/3 old contents removed (batch 3 only after issue #14), unit file
   `/etc/systemd/system/btrfs-batch2.service` removed
