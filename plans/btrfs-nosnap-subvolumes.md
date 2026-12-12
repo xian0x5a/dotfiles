@@ -45,20 +45,30 @@ Batch 1, system (no logout needed):
 Script: `~/.agents/artifacts/outputs/dotfiles/2026-12-11/btrfs-nosnap-subvolumes/batch1-system.sh`
 (run as root; rolls back fstab, mounts and Docker on failure).
 
-Batch 2, home (from a TTY with the desktop session logged out):
-`@downloads` -> `~/Downloads`, `@cache` -> `~/.cache`, `@sandbox` -> `~/sandbox`.
-Each root `chown xian:xian`; fstab lines carry `x-gvfs-hide`. Add cargo
-`build.build-dir = "/home/xian/.cache/cargo/build/{workspace-path-hash}"`,
-then delete the old `target/` dirs (niri 128G, codex-rs 16G). uv needs no
-change: 0.13 clones (reflinks) by default, verified across subvolumes.
+Batch 2, home: `@downloads` -> `~/Downloads`, `@cache` -> `~/.cache`,
+`@sandbox` -> `~/sandbox`. Desktop apps keep writing to `~/.cache`, so it runs
+at the next boot from the one-shot `btrfs-batch2.service`, ordered before
+`systemd-user-sessions.service` (greetd, gettys and the lingering user manager
+all wait for it). The unit disables itself first, so a failed run rolls back
+once and boot continues on the old directories. Each root keeps the old
+mode/owner; fstab lines carry `x-gvfs-hide`. Cargo
+`build.build-dir = ".cache/cargo/build/{workspace-path-hash}"` (rustup package,
+`~/.cargo/config.toml`; relative to `~`); after the reboot, delete the old
+`target/` dirs (niri 128G, codex-rs 16G). uv needs no change: 0.13 clones
+(reflinks) by default, verified across subvolumes.
 
 Batch 3, games: `@games` -> `~/Games`, `@steamapps` ->
-`~/.local/share/Steam/steamapps`. Quit Steam (the client too, not just the
-game) and Faugus first. Copy with `cp -a --reflink=always` so a failed reflink
-stops the run instead of writing 1.4T. Test Steam, one Proton game and Faugus
-before reboot. Ordering O2 (tentative): run batch 3 first, set up the save
-backup (dotfiles issue #14) before deleting the hidden originals. Do not start
-without the user's go-ahead.
+`~/.local/share/Steam/steamapps`, run live with Steam, Faugus and Wine quit.
+Ordering O2: run batch 3 now, set up the save backup (dotfiles issue #14)
+before deleting the hidden originals. Test Steam, one Proton game and Faugus
+after the reboot.
+
+Script for batches 2 and 3:
+`~/.agents/artifacts/outputs/dotfiles/2026-12-11/btrfs-nosnap-subvolumes/move-to-subvols.sh games|home`
+(unit file `btrfs-batch2.service` next to it). It copies with
+`cp -a --reflink=always`, so a failed reflink stops the run instead of
+writing 1.4T, checks every copy against the original with
+`rsync -aHAXn --delete`, and rolls back fstab and mounts on failure.
 
 After each batch: remove the hidden old contents through a `subvolid=5`
 mount, update `docs/btrfs-layout.md`.
@@ -84,8 +94,18 @@ mount, update `docs/btrfs-layout.md`.
 - [ ] Batch 1 old contents removed: compare old vs new first
   (`rsync -aHAXn --itemize-changes` through a `subvolid=5` mount), since
   PrivateTmp services keep writing to the old `/var/tmp` until they restart
-- [ ] Batch 2
-- [ ] Batch 3
+- [x] Batch 3 run and verified (2026-12-11 22:51, 29 s): copy took 14 s with
+  no change in free space (reflink), rsync compare clean, both mounted from
+  their subvolumes with `755 xian:xian`. fstab backup:
+  `/etc/fstab.bak-2026-12-11-225059`. Faugus was quit; Steam was not running.
+- [x] Batch 2 unit installed and enabled; runs at the next boot. Cargo
+  `build-dir` deployed (dotman `main:rustup.f_cargo_config_toml`), confirmed:
+  intermediates land in `~/.cache/cargo/build/<hash>`.
+- [ ] Reboot: batch 1-3 mounts back, batch 2 log clean, Steam/Proton/Faugus
+  tested
+- [ ] Old `target/` dirs deleted
+- [ ] Batch 2/3 old contents removed (batch 3 only after issue #14), unit file
+  `/etc/systemd/system/btrfs-batch2.service` removed
 
 ## Surprises & Discoveries
 
@@ -104,6 +124,12 @@ mount, update `docs/btrfs-layout.md`.
 - The Steam client itself runs inside a pressure-vessel container that
   bind-mounts `/var/tmp`, so moving `/var/tmp` needs Steam fully quit, not just
   the game.
+- After fstab gains lines and before `systemctl daemon-reload`,
+  `findmnt --verify` reports one warning (systemd still uses the old fstab);
+  it clears after the reload.
+- Once `daemon-reload` has seen new fstab lines, systemd can mount them on
+  its own when a later job pulls in `local-fs.target`, so the script mounts
+  first and reloads after, and its rollback finds mounts by mount table.
 - With `set -E`, the ERR trap also runs inside `$(...)` subshells; the rollback
   guards on `$BASHPID == $$` so only the main shell rolls back.
 
@@ -136,6 +162,9 @@ mount, update `docs/btrfs-layout.md`.
     under two paths.
   - Symlinked `steamapps`: Valve's Steam Linux Runtime known-issues doc warns
     that symlinks crossing directories break the container.
+- Batch 2 runs at boot before user sessions instead of from a TTY: nothing
+  writes to `~/.cache` then, and it rides the reboot the other batches need
+  anyway (user choice B1).
 - Game saves inside Proton/Wine prefixes lose snapshot protection; a save
   backup (Ludusavi) is tracked separately.
 

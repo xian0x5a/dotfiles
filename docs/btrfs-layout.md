@@ -21,6 +21,8 @@ No swap partition.
 | `@tmp` | `/var/tmp` | kept out of root snapshots; root dir `1777 root:root` |
 | `@coredump` | `/var/lib/systemd/coredump` | kept out of root snapshots |
 | `@postgres` | `/var/lib/postgres` | kept out of root snapshots; `+C` (no CoW) |
+| `@games` | `~/Games` | kept out of home snapshots; Wine/Proton prefixes |
+| `@steamapps` | `~/.local/share/Steam/steamapps` | kept out of home snapshots; Steam's default library |
 | `@.snapshots` | `/.snapshots` | snapper `root` snapshot directory |
 | `@home/.snapshots` | not mounted | snapper `home` snapshot directory |
 
@@ -40,6 +42,11 @@ deleted or rewritten block until its snapshots expire.
   btrfs-assistant does, but fails for snapshots taken before the subvolume
   existed, and a manual restore leaves it behind.
 - The new root must keep the mode and owner of the directory it replaces.
+- Mounts under `$HOME` add `x-gvfs-hide` to their options, or Nautilus lists
+  each one in its sidebar.
+- Mount over a path that programs already use instead of pointing them at a
+  new one: Steam's library path stays unchanged, and the Steam runtime
+  container breaks on symlinks that cross directories.
 - Use `+C` only for data rewritten in place, such as databases. It also turns
   off checksums and compression for those files, and it only reaches files
   created after it is set, so set it while the subvolume is empty.
