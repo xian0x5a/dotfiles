@@ -17,12 +17,32 @@ No swap partition.
 | `@home` | `/home` | user data |
 | `@log` | `/var/log` | kept out of root snapshots |
 | `@pkg` | `/var/cache/pacman/pkg` | kept out of root snapshots |
+| `@docker` | `/var/lib/docker` | kept out of root snapshots |
+| `@tmp` | `/var/tmp` | kept out of root snapshots; root dir `1777 root:root` |
+| `@coredump` | `/var/lib/systemd/coredump` | kept out of root snapshots |
+| `@postgres` | `/var/lib/postgres` | kept out of root snapshots; `+C` (no CoW) |
 | `@.snapshots` | `/.snapshots` | snapper `root` snapshot directory |
 | `@home/.snapshots` | not mounted | snapper `home` snapshot directory |
 
-The first five are direct children of the filesystem top level.
+All but `@home/.snapshots` are direct children of the filesystem top level.
 `@home/.snapshots` is nested inside `@home`, and snapshots do not recurse into
 nested subvolumes.
+
+## Keeping Data Out of Snapshots
+
+Data that can be re-downloaded or rebuilt, and that must not rewind when `@` or
+`@home` is restored, gets its own subvolume: snapper would otherwise pin every
+deleted or rewritten block until its snapshots expire.
+
+- Make it a direct child of the top level, named after the mount point's
+  basename (`/var/lib/docker` -> `@docker`), with its own fstab line. A nested
+  subvolume depends on the restore tool moving it into the restored parent;
+  btrfs-assistant does, but fails for snapshots taken before the subvolume
+  existed, and a manual restore leaves it behind.
+- The new root must keep the mode and owner of the directory it replaces.
+- Use `+C` only for data rewritten in place, such as databases. It also turns
+  off checksums and compression for those files, and it only reaches files
+  created after it is set, so set it while the subvolume is empty.
 
 ## Mounts
 
@@ -66,6 +86,10 @@ mount "${DISK}p1" /mnt/boot
 pacstrap -K /mnt base linux linux-firmware
 genfstab -U /mnt >> /mnt/etc/fstab
 ```
+
+The subvolumes kept out of snapshots (`@docker`, `@tmp`, `@coredump`,
+`@postgres`) follow the same pattern: create them at the top level, mount each
+at its path, and run `chattr +C` on `@postgres` while it is empty.
 
 Then follow the installation guide for locale, users and bootloader, and run
 `./init.sh` and `dotman push` in this repo to install the snapper configs and
