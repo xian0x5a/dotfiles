@@ -1,6 +1,0 @@
-#!/bin/sh
-runner="$HOME/.local/bin/desktop-gpu-run"
-if [ -x "$runner" ]; then
-    exec "$runner" --chromium /usr/bin/code "$@"
-fi
-exec /usr/bin/code "$@"

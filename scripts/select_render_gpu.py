@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Select the host's render GPU and optional desktop-offload GPU.
+"""Select the host's render GPU and optional desktop GPU.
 
 Render GPU (compositor, Sunshine capture/encode, and games):
 1. Prefer GPUs whose Vulkan driver reports a discrete device type.
 2. Among those (or among all GPUs when none is discrete), the largest memory window
    (largest prefetchable PCI BAR) wins. A tie fails instead of guessing.
 
-Desktop GPU (optional secondary GPU for heavy desktop apps via `desktop-gpu-run`):
+Desktop GPU (optional secondary GPU that niri `client-rule`s assign heavy desktop apps to):
 1. Exclude the selected render GPU and consider only non-discrete GPUs (integrated
    GPUs, or GPUs with unknown Vulkan type when no Vulkan ICD is installed for them);
    if none remain, reuse the render GPU (no offload).
@@ -16,8 +16,8 @@ Desktop GPU (optional secondary GPU for heavy desktop apps via `desktop-gpu-run`
 override detection. Setting `vars.desktop_gpu.pci` equal to `vars.render_gpu.pci`
 disables desktop offload on a multi-GPU host.
 
-Everything here is readable without root: sysfs for devices and BARs, GLVND EGL
-vendor manifests, and Vulkan physical-device properties (no logical device is created).
+Everything here is readable without root: sysfs for devices and BARs, and Vulkan
+physical-device properties (no logical device is created).
 """
 
 from __future__ import annotations
@@ -32,12 +32,10 @@ from collections.abc import Sequence
 
 
 SYSFS_ROOT = Path("/sys")
-EGL_VENDOR_DIR = Path("/usr/share/glvnd/egl_vendor.d")
 OVERRIDE_ENV = "DOTMAN_VAR_render_gpu__pci"  # dotman exports `vars.render_gpu.pci` under this name
 DESKTOP_OVERRIDE_ENV = "DOTMAN_VAR_desktop_gpu__pci"  # dotman exports `vars.desktop_gpu.pci`
 DISPLAY_CLASS_PREFIX = "0x03"
 VENDOR_NAMES = {"0x10de": "nvidia", "0x1002": "amd", "0x8086": "intel"}
-EGL_VENDOR_PATTERNS = {"nvidia": "*nvidia*.json", "amd": "*mesa*.json", "intel": "*mesa*.json"}
 
 # Linux `include/linux/ioport.h`
 IORESOURCE_MEM = 0x200
@@ -123,21 +121,6 @@ def select_desktop_gpu(gpus: Sequence[Gpu], primary: Gpu, override_pci: str | No
         tied = ", ".join(gpu.pci for gpu in winners)
         raise GpuSelectionError(f"desktop GPUs tie on memory window ({tied}); set vars.desktop_gpu.pci in local vars")
     return winners[0]
-
-
-def dri_prime_id(pci: str, vendor: str | None = None) -> str:
-    # DRI_PRIME is a Mesa/DRI variable; NVIDIA uses GLVND/PRIME offload instead.
-    if vendor == "nvidia":
-        return ""
-    return f"pci-{pci.replace(':', '_').replace('.', '_')}"
-
-
-def discover_egl_vendor(vendor: str, egl_dir: Path = EGL_VENDOR_DIR) -> str:
-    pattern = EGL_VENDOR_PATTERNS.get(vendor)
-    if not pattern or not egl_dir.is_dir():
-        return ""
-    matches = sorted(egl_dir.glob(pattern))
-    return str(matches[0]) if matches else ""
 
 
 # --- Vulkan (properties only) -------------------------------------------------------
@@ -290,14 +273,12 @@ def select_host_gpus() -> tuple[Gpu, Gpu, list[Gpu]]:
     return primary, desktop, gpus
 
 
-def render_vars(primary: Gpu, desktop: Gpu, egl_dir: Path = EGL_VENDOR_DIR) -> dict[str, str]:
+def render_vars(primary: Gpu, desktop: Gpu) -> dict[str, str]:
     return {
         "render_gpu.pci": primary.pci,
         "render_gpu.vendor": primary.vendor,
         "desktop_gpu.pci": desktop.pci,
         "desktop_gpu.vendor": desktop.vendor,
-        "desktop_gpu.dri_prime": dri_prime_id(desktop.pci, desktop.vendor),
-        "desktop_gpu.egl_vendor": discover_egl_vendor(desktop.vendor, egl_dir),
     }
 
 

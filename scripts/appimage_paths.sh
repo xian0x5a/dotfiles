@@ -10,11 +10,11 @@ command_dir=$HOME/.local/bin
 # its last integration.
 record_dir=${XDG_STATE_HOME:-$HOME/.local/state}/appimages
 
-# Sets $name, $url, $url_command, $link_command, $drop_mime_types,
-# $drop_no_sandbox, and $exec_prefix from --name, --url, --url-command,
-# --link-command, --drop-mime-types, --drop-no-sandbox, --exec-prefix.
-# --url-command takes the remaining arguments as the command, so it comes last;
-# the caller shifts $option_count arguments to leave that command in "$@".
+# Sets $name, $url, $url_command, $link_command, $drop_mime_types, and
+# $drop_no_sandbox from --name, --url, --url-command, --link-command,
+# --drop-mime-types, --drop-no-sandbox. --url-command takes the remaining
+# arguments as the command, so it comes last; the caller shifts $option_count
+# arguments to leave that command in "$@".
 parse_appimage_args() {
   name=""
   url=""
@@ -22,7 +22,6 @@ parse_appimage_args() {
   link_command=false
   drop_mime_types=false
   drop_no_sandbox=false
-  exec_prefix=""
   option_count=$#
   while [ "$#" -gt 0 ]; do
     case $1 in
@@ -54,11 +53,6 @@ parse_appimage_args() {
         drop_no_sandbox=true
         shift
         ;;
-      --exec-prefix)
-        [ "$#" -ge 2 ] || usage
-        exec_prefix=$2
-        shift 2
-        ;;
       *)
         usage
         ;;
@@ -76,13 +70,6 @@ set_appimage_paths() {
       exit 64
       ;;
   esac
-  case $exec_prefix in
-    *"
-"*)
-      printf 'invalid --exec-prefix (must be single-line)\n' >&2
-      exit 64
-      ;;
-  esac
   appimage_path=$appimage_dir/$name.AppImage
   # The file keeps upstream's capitalization, which some apps look up by name;
   # the command stays lowercase like other CLIs.
@@ -92,15 +79,7 @@ set_appimage_paths() {
 }
 
 expected_desktop_exec() {
-  if [ -n "$exec_prefix" ]; then
-    printf '%s "%s"' "$exec_prefix" "$appimage_path"
-  else
-    printf '"%s"' "$appimage_path"
-  fi
-}
-
-expected_command_wrapper() {
-  printf '#!/bin/sh\nexec %s "%s" "$@"\n' "$exec_prefix" "$appimage_path"
+  printf '"%s"' "$appimage_path"
 }
 
 # Prints the AppImage's size and mtime, which change whenever the app replaces

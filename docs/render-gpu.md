@@ -6,11 +6,34 @@ dmabufs allocated on one GPU cannot be imported by a compositor rendering on ano
 (for example an AMD iGPU rendering while Sunshine captures on an NVIDIA dGPU fails
 with `createImageFromDmaBufs failed`).
 
-On dual-GPU hosts with an integrated GPU, heavy desktop applications are selectively
-offloaded to the secondary GPU (`desktop_gpu`) through `~/.local/bin/desktop-gpu-run`
-(Mesa EGL + `DRI_PRIME`, plus `--render-node-override` for Chromium/Electron Wayland
-clients). The session environment, compositor, Sunshine, Steam, Faugus, and all
-unwrapped apps stay natively on `render_gpu`.
+On dual-GPU hosts with an integrated GPU, the niri fork assigns heavy desktop applications
+to the secondary GPU (`desktop_gpu`) with `client-rule`s. niri advertises `desktop_gpu` as
+the matching client's linux-dmabuf main device, so the client allocates and renders there
+while niri still composites on `render_gpu`. No launcher wrapper, flag, or environment
+variable is involved, so the assignment holds however the app starts, including an
+AppImage relaunching itself after an update. The compositor, Sunshine, Steam, Faugus,
+Xwayland clients, and every unmatched app stay on `render_gpu`.
+
+Assign only clients that take their GPU from the compositor's main device. A matched client
+that picks its GPU some other way still gets offered only LINEAR buffer formats.
+
+- Chromium and Electron pick their render node from the main device. The manual
+  `--render-node-override` flag would override that choice, so none is passed. glvnd then
+  picks the EGL vendor that owns the node (Mesa for the iGPU). Do not force
+  `__EGL_VENDOR_LIBRARY_FILENAMES` to Mesa: Mesa's EGL fails to initialize on an NVIDIA
+  render node, and Chromium then falls back to software rendering.
+- Ghostty (GTK, OpenGL) follows the main device.
+- Apps that choose a GPU themselves do not follow it, for example GPUI apps such as herdr-app,
+  which pick a Vulkan device. A Vulkan app can use the iGPU only when the iGPU's Vulkan driver
+  (`vulkan-radeon` for AMD) is installed.
+
+Rules match the connecting process's executable (`exe`), because a client's GPU is fixed
+before it opens a window. Every window of one process shares one GPU (Chrome web apps run
+in the browser process), and all X11 apps share `xwayland-satellite`. A rule changes only
+clients that connect after niri loads it: restart an app to move it. niri can assign
+devices only if it started with a `render-device` rule in its config, and while such a rule
+exists it hides the legacy `wl_drm` global from every client. Rule semantics live
+in the fork's `docs/wiki/Configuration:-Client-Rules.md`.
 
 ## Selection
 
@@ -47,7 +70,9 @@ Set PCI addresses in `~/.config/dotman/repos/main/local.toml`:
 [vars.render_gpu]
 pci = "0000:01:00.0"
 
-# Optional: override desktop offload GPU (set equal to render_gpu.pci to disable offload)
+# Optional: override the desktop GPU (set equal to render_gpu.pci to disable client rules).
+# Point it only at a Mesa GPU: the proprietary NVIDIA driver cannot render the LINEAR
+# buffers a client rule offers, so Chromium assigned to it falls back to software rendering.
 # [vars.desktop_gpu]
 # pci = "0000:79:00.0"
 ```
@@ -56,23 +81,13 @@ pci = "0000:01:00.0"
 
 Each consumer uses a render command that runs the helper, which calls
 `dotman render jinja` with `vars.render_gpu.*` (`pci`, `vendor`) and
-`vars.desktop_gpu.*` (`pci`, `vendor`, `dri_prime`, `egl_vendor`):
+`vars.desktop_gpu.*` (`pci`, `vendor`):
 
 - `packages/niri` `cfg/debug.kdl`: `render-drm-device "/dev/dri/by-path/pci-<render_gpu.pci>-render"`.
-- `packages/linux/desktop` `~/.local/bin/desktop-gpu-run`: when `desktop_gpu.pci != render_gpu.pci`
-  and `desktop_gpu.egl_vendor` is available, exports `__EGL_VENDOR_LIBRARY_FILENAMES`,
-  `DRI_PRIME`, and `_DESKTOP_GPU_OFFLOAD=1` (and with `--chromium`, prepends
-  `--render-node-override=/dev/dri/by-path/pci-<desktop_gpu.pci>-render`); on single-GPU
-  hosts it execs the command directly. Offload targets Mesa/EGL iGPUs (overriding
-  `desktop_gpu` to an NVIDIA GPU only sets EGL, not NVIDIA Vulkan offload). Used by
-  targeted wrappers for Google Chrome (`packages/browser`), T3 Code (`packages/t3code`
-  via `install_appimage.sh --exec-prefix`), Ghostty and VS Code (`packages/linux/desktop`),
-  and Obsidian (`packages/bin` + `packages/linux/desktop`). Both `packages/shell/files/zshenv`
-  (for zsh subshells) and `packages/linux/desktop` `~/.local/bin/xdg-open` (for cross-app
-  launches such as `steam://` links or `shell.openExternal`) clear those variables whenever
-  `_DESKTOP_GPU_OFFLOAD=1` so commands and apps launched from offloaded apps still use
-  `render_gpu`. Non-zsh direct subprocesses spawned outside `xdg-open` inherit the parent
-  environment.
+- `packages/niri` `cfg/client-rules.kdl`: when `desktop_gpu.pci != render_gpu.pci`, one
+  `client-rule` with `render-device "/dev/dri/by-path/pci-<desktop_gpu.pci>-render"` matching
+  Google Chrome, Arch's system Electron (Obsidian), VS Code, the T3 Code AppImage, and Ghostty;
+  on single-GPU hosts the file holds no rule.
 - `packages/hyprland-experiment` `drm_device.lua`: sets `AQ_DRM_DEVICES` to the resolved
   `/dev/dri/by-path/pci-<pci>-card` (`AQ_DRM_DEVICES` splits on `:`, so it must be `/dev/dri/cardN`).
 - `packages/linux/sunshine` `sunshine.conf`: `adapter_name = /dev/dri/by-path/pci-<pci>-render`

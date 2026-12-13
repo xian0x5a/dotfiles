@@ -3,7 +3,7 @@
 set -eu
 
 usage() {
-    printf 'usage: %s --name <name> [--link-command] [--exec-prefix <prefix>]\n' "${0##*/}" >&2
+    printf 'usage: %s --name <name> [--link-command]\n' "${0##*/}" >&2
     exit 64
 }
 
@@ -43,14 +43,8 @@ if [ ! -f "$desktop_entry" ]; then
 elif ! desktop_exec_matches "$(expected_desktop_exec)" "$desktop_entry"; then
     missing="$missing desktop-exec"
 fi
-if [ "$link_command" = true ]; then
-    if [ -n "$exec_prefix" ]; then
-        if [ -L "$command_path" ] || [ ! -x "$command_path" ] || [ "$(cat -- "$command_path" 2>/dev/null || true)" != "$(expected_command_wrapper)" ]; then
-            missing="$missing command-wrapper"
-        fi
-    elif [ "$(readlink -- "$command_path" || true)" != "$appimage_path" ]; then
-        missing="$missing command-link"
-    fi
+if [ "$link_command" = true ] && [ "$(readlink -- "$command_path" || true)" != "$appimage_path" ]; then
+    missing="$missing command-link"
 fi
 
 if [ -z "$missing" ]; then

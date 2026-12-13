@@ -1,7 +1,7 @@
 [Desktop Entry]
 Name=Obsidian
-# Route desktop launches through ~/bin/obsidian (desktop GPU offload and
-# ELECTRON_RUN_AS_NODE cleanup); the stock entry hardcodes /usr/bin/obsidian.
+# Route desktop and obsidian:// launches through ~/bin/obsidian, which clears a
+# leaked ELECTRON_RUN_AS_NODE; the stock entry hardcodes /usr/bin/obsidian.
 Exec=obsidian %U
 Terminal=false
 Type=Application

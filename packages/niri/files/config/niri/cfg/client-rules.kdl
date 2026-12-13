@@ -1,0 +1,18 @@
+// Heavy desktop apps render on the desktop GPU (`vars.desktop_gpu`) while niri composites on
+// the render GPU (`vars.render_gpu`, see debug.kdl). A client's GPU is fixed when it connects,
+// so rules match the connecting process's executable, not its windows. List only clients
+// that take their GPU from niri's dmabuf main device; see docs/render-gpu.md.
+{% if vars.desktop_gpu.pci != vars.render_gpu.pci -%}
+client-rule {
+    match exe="^/opt/google/chrome/chrome$"
+    // Obsidian and any other app on Arch's system Electron.
+    match exe=r#"^/usr/lib/electron[0-9]*/electron$"#
+    match exe="^/usr/share/code/code$"
+    // The T3 Code AppImage runs from a FUSE mount (`$TMPDIR/.mount_t3code<random>`), or from
+    // `$TMPDIR/appimage_extracted_<hash>` when T3 Code's URL handler extracts it instead.
+    match exe=r#"/(\.mount_t3code[^/]*|appimage_extracted_[^/]*)/t3code$"#
+    match exe="^/usr/bin/ghostty$"
+
+    render-device "/dev/dri/by-path/pci-{{ vars.desktop_gpu.pci }}-render"
+}
+{% endif -%}
