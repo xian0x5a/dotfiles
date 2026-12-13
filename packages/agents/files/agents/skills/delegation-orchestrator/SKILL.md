@@ -38,18 +38,16 @@ Parent synthesizes child results; do not forward child output as final judgment.
 
 Review/fix loops stop at the first good stopping point: acceptance met, remaining feedback is optional/out of scope, or user-given loop cap reached.
 
-## Model Selection
+## Model and Rung Selection
 
-The key idea is that orchestrator should use a good model while delegating work to cheaper ones with just enough intelligence, except for asking an advisor which should be a smarter/bigger model.
+The key idea is that the orchestrator uses a strong model while delegating work to a `(model, effort)` cell that clears the task's capability rung without overspending, except for an advisor or final review which starts at `peak`.
 
-Pick model tier and thinking level per role from `~/.agents/docs/subagent-routing.md`.
+Pick the capability rung per role and resolve it to a `(model, effort)` matrix cell using the resolution order in `~/.agents/docs/subagent-routing.md`.
 
-## Thinking Level
+Choose the rung that is just sufficient for the delegated task rather than overriding a cell's effort level independently — effort and model are calibrated together in the matrix. Higher rungs are not automatically better; they cost more, slow work, and can produce over-analysis when the task mainly needs faithful execution.
 
-Choose the right level of thinking level that is just sufficient for the delegated task. Higher thinking is not automatically better; it costs more, slows work, and can produce over-analysis when the task mainly needs faithful execution.
+Parent chooses the rung from task role, ambiguity, instruction detail, task length, and harm profile.
 
-Parent decides thinking level from task role, ambiguity, instruction detail, task length, and harm profile.
+Break long tasks into smaller tasks before raising the rung. If a task remains broad after decomposition, pick a higher rung because the delegate must fill gaps responsibly.
 
-Break long tasks into smaller tasks before raising thinking. If a task remains broad after decomposition, use higher thinking because the delegate must fill gaps responsibly.
-
-Smaller/simpler tasks should generally use lower thinking levels. More detailed instructions or an exec plan usually lowers required thinking; missing details, unclear trade-offs, or high-stakes consequences raise it.
+Smaller, well-specified tasks with detailed instructions or a plan fit lower rungs; missing details, unclear trade-offs, or high-stakes consequences raise the rung.
