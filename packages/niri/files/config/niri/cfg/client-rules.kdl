@@ -17,6 +17,9 @@ client-rule {
     // `$TMPDIR/appimage_extracted_<hash>` when T3 Code's URL handler extracts it instead.
     match exe=r#"/(\.mount_t3code[^/]*|appimage_extracted_[^/]*)/t3code$"#
     match exe="^/usr/bin/ghostty$"
+    // herdr-app (GPUI) installs under the user's home. GPUI picks a Vulkan device, so it needs
+    // the desktop GPU's Vulkan driver (`vulkan-radeon` for AMD) or it stays on the render GPU.
+    match exe=r#"/\.local/share/herdr-app/herdr-app$"#
 
     render-device "/dev/dri/by-path/pci-{{ vars.desktop_gpu.pci }}-render"
 }
