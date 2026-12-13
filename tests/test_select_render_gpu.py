@@ -266,6 +266,37 @@ def test_niri_client_rules_target_the_desktop_gpu_only_on_dual_gpu_hosts() -> No
     assert not any("client-rule" in line or "render-device" in line for line in code)
 
 
+UNUSABLE_DESKTOP_GPUS = {
+    "desktop-gpu-unset": {},
+    "empty-pci": {"desktop_gpu.pci": "", "desktop_gpu.vendor": "amd"},
+    "nvidia-vendor": {"desktop_gpu.pci": DESKTOP_PCI, "desktop_gpu.vendor": "nvidia"},
+    "unknown-vendor": {"desktop_gpu.pci": DESKTOP_PCI, "desktop_gpu.vendor": "unknown"},
+    "missing-vendor": {"desktop_gpu.pci": DESKTOP_PCI},
+}
+
+
+@pytest.mark.skipif(shutil.which("dotman") is None, reason="dotman CLI not installed")
+@pytest.mark.parametrize("desktop_gpu", UNUSABLE_DESKTOP_GPUS.values(), ids=UNUSABLE_DESKTOP_GPUS.keys())
+def test_niri_client_rules_leave_every_client_on_the_render_gpu_when_desktop_gpu_is_unusable(
+    desktop_gpu: dict[str, str],
+) -> None:
+    rendered = render_template(CLIENT_RULES_TEMPLATE, {"render_gpu.pci": RENDER_PCI, **desktop_gpu})
+
+    code = [line for line in rendered.splitlines() if not line.strip().startswith("//")]
+    assert not any("client-rule" in line or "render-device" in line for line in code)
+
+
+@pytest.mark.skipif(shutil.which("dotman") is None, reason="dotman CLI not installed")
+@pytest.mark.parametrize("vendor", ["amd", "intel"])
+def test_niri_client_rules_apply_to_mesa_desktop_gpus(vendor: str) -> None:
+    rendered = render_template(
+        CLIENT_RULES_TEMPLATE,
+        {"render_gpu.pci": RENDER_PCI, "desktop_gpu.pci": DESKTOP_PCI, "desktop_gpu.vendor": vendor},
+    )
+
+    assert f'    render-device "/dev/dri/by-path/pci-{DESKTOP_PCI}-render"' in rendered.splitlines()
+
+
 KDL_EXE_MATCH = re.compile(r'match exe=(?:r(#+)"(.*?)"\1|"(.*?)")')
 MATCHED_EXECUTABLES = [
     "/opt/google/chrome/chrome",
