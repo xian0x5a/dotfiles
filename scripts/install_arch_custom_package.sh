@@ -87,7 +87,10 @@ else
     cp -a "$pkgbuild_dir/." "$pkgbuild_build_dir/"
 fi
 
-set -- -Bi --needed --noconfirm --skipreview --useask "$pkgbuild_build_dir"
+# paru >= 2.2 applies CleanAfter to PKGBUILD dirs by running `git restore` and
+# `git clean` in them, which fails here because staging is a plain rsync mirror,
+# not a git repo. The next run's rsync resets staging anyway.
+set -- -Bi --needed --noconfirm --skipreview --useask --nocleanafter "$pkgbuild_build_dir"
 
 if [ "$keep_src" = true ]; then
     set -- --keepsrc "$@"
