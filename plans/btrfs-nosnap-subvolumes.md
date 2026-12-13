@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 ---
 
 # Move disposable data out of snapper snapshots
@@ -119,7 +119,10 @@ mount, update `docs/btrfs-layout.md`.
   the manifest skips unrecognized games (review finding). Run on 2026-12-12:
   25 entries, 12G; restore preview reports all 18898 files `Same`. A failed
   run sends a desktop notification.
-- [ ] Batch 3 old contents removed, after the save backup (issue #14)
+- [x] Batch 3 old contents removed (2026-12-12 17:17, after the save backup):
+  `cleanup-hidden-originals.sh batch3` emptied `@home/xian/Games` (56279
+  entries) and `@home/xian/.local/share/Steam/steamapps` (872776 entries);
+  both passed the ctime gate, and the live mounts were untouched.
 
 ## Surprises & Discoveries
 
@@ -193,4 +196,25 @@ mount, update `docs/btrfs-layout.md`.
 
 ## Outcomes & Retrospective
 
-(pending)
+Done on 2026-12-12. Docker, `/var/tmp`, coredumps, Postgres (prepared, `+C`),
+games, the Steam library, Downloads, `~/.cache` and `~/sandbox` live in their
+own top-level subvolumes, so snapper no longer snapshots them. All hidden
+originals are emptied. Cargo's intermediate build output goes to `~/.cache`,
+and game saves, which lost their snapshots, are backed up daily by Ludusavi
+(issue #14). The Postgres `+C` check on `/var/lib/postgres/data` is still
+pending until postgresql gets installed.
+
+Space comes back only as the snapshots taken before the move expire (about a
+week): they still hold the old copies. After that, deletes and game updates
+inside the new subvolumes free space right away.
+
+Lessons:
+
+- `cp -a --reflink=always` plus an `rsync -n` compare made each move take
+  seconds and leave proof that it was complete.
+- Batch logs with whole-second times made the ctime gate flag Docker's own
+  shutdown writes; log copy starts with sub-second precision.
+- Mount new fstab entries with mount(8) before `daemon-reload`, or systemd
+  may mount them first.
+- Ludusavi's manifest silently skips games it does not know; the catch-all
+  entries for whole prefix profiles were needed for real coverage.
