@@ -25,16 +25,16 @@ Resolve the role's rung column to an available `(model, effort)` cell in this or
 3. Within each provider, take its **bold** cell (best value in that provider for the column); if unavailable, take that provider's highest-row available plain cell.
 4. Across providers, prefer lower typical cost per task (`OpenAI < DeepSeek < Gemini < Claude`).
 
-Rows run broadest knowledge first (by AA-Omniscience across matrix cells), so moving up a row buys knowledge.
+Rows run broadest knowledge first (by highest AA-Omniscience across each model's matrix cells), so moving up a row buys knowledge.
 
 | Model           | small        | standard     | frontier    | apex        | peak      |
 | --------------- | ------------ | ------------ | ----------- | ----------- | --------- |
 | Claude Fable    |              | **`low`**    |             | **`high`**  | **`max`** |
 | Gemini Neon     | `low`        | **`medium`** | **`high`**  | **`xhigh`** |           |
 | Gemini Carbon   |              |              | `high`      |             |           |
-| Claude Opus     | `low`        | `high`       | **`xhigh`** |             |           |
-| Gemini Hydrogen | **`medium`** | `high`       |             |             |           |
 | GPT Astra       | `low`        | `medium`     | **`high`**  | **`xhigh`** | **`max`** |
+| Gemini Hydrogen | **`medium`** | `high`       |             |             |           |
+| Claude Opus     | `low`        | `high`       | **`xhigh`** |             |           |
 | GPT Sol         | `low`        | **`medium`** | `max`       |             |           |
 | GPT Terra       | **`low`**    | `max`        |             |             |           |
 | Claude Sonnet   | `medium`     | `xhigh`      |             |             |           |
@@ -47,7 +47,7 @@ Rows run broadest knowledge first (by AA-Omniscience across matrix cells), so mo
   - *Peak exhausted*: when `peak` fails, switch to `New approach needed`; when every available `peak` family has failed, escalate to the user.
 - **Missing effort level**: if the harness lacks a cell's effort level, use the next higher level it offers; if none is higher, pick another row in that column.
 
-Calibrated to AA Intelligence Index v5.0.2 (2026-12-13): `small` ≥25, `standard` ≥48 (Coding ≥45), `frontier` ≥56 (Coding ≥51), `apex` ≥61 (Coding ≥54), `peak` ≥63.5 (Coding ≥55). GPT Astra `frontier` and `apex` sit one effort above raw score as margin for a new model. Empty cells omit points that miss a threshold or are dominated within the same model (such as Fable `medium` missing Coding ≥51 for `frontier`, Fable `xhigh` adding negligible gain over `high`, Astra `persistent`, Carbon below `high`, and small models at `low` where agentic scores collapse). Hands-on evidence overrides the index.
+Calibrated to AA Intelligence Index v5.0.2 (2026-12-13) per `~/.agents/docs/subagent-routing-calibration.md`. Empty cells omit effort levels that miss a rung's bar or are dominated within the same model. Hands-on evidence overrides the index.
 
 ### Role exceptions
 
@@ -62,4 +62,4 @@ Calibrated to AA Intelligence Index v5.0.2 (2026-12-13): `small` ≥25, `standar
 
 ## Staleness
 
-This doc is stale when you judge a pick in it a poor fit for a case, such as one that took repeated retries; when a provider (subscription) already in the matrix offers a better pick or ships a new version of a listed model; or when the matrix names a retired model. Then suggest an update to the user, naming the role, the pick that failed, and the pick that worked.
+This doc is stale when you judge a pick in it a poor fit for a case, such as one that took repeated retries; when a provider (subscription) already in the matrix offers a better pick, shifts pricing enough to change value order, or ships a new version of a listed model; or when the matrix names a retired model. Then suggest an update to the user (naming the role, the pick that failed, and the pick that worked) and follow `~/.agents/docs/subagent-routing-calibration.md` when updating.
