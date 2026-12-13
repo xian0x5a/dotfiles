@@ -376,3 +376,40 @@ def test_icon_tree_takes_precedence_over_the_root_icon_symlink(tmp_path: Path) -
         f"hicolor/512x512/apps/{APP_NAME}.png",
         f"hicolor/128x128/apps/{APP_NAME}.png",
     }
+
+
+def test_desktop_exec_drift_is_reintegrated_without_downloading(tmp_path: Path) -> None:
+    sandbox = AppImageSandbox(tmp_path)
+    sandbox.place_build("Example")
+    sandbox.install()
+    assert sandbox.probe() == PROBE_CURRENT
+    # A leftover launcher command placed before the AppImage path.
+    sandbox.desktop_entry.write_text(
+        f'[Desktop Entry]\nName=Example\nExec=old-launcher "{sandbox.appimage_path}" --no-sandbox %U\n'
+    )
+
+    assert sandbox.probe() == PROBE_ACTION_NEEDED
+
+    sandbox.install()  # --url is unreachable, so a download attempt would fail.
+    exec_lines = [
+        line for line in sandbox.desktop_entry.read_text().splitlines() if line.startswith("Exec=")
+    ]
+    assert exec_lines == [f'Exec="{sandbox.appimage_path}" --no-sandbox %U']
+    assert sandbox.probe() == PROBE_CURRENT
+
+
+def test_link_command_replaces_a_regular_file_with_a_symlink(tmp_path: Path) -> None:
+    sandbox = AppImageSandbox(tmp_path)
+    sandbox.place_build("Example")
+    sandbox.install()
+    command_path = sandbox.home / ".local/bin" / APP_NAME
+    command_path.parent.mkdir(parents=True)
+    command_path.write_text("#!/bin/sh\nexec old-wrapper\n")  # an old wrapper script
+    assert sandbox.probe("--link-command") == PROBE_ACTION_NEEDED
+
+    result = sandbox.run_install("--link-command", "--url", "http://invalid.example/unused")
+
+    assert result.returncode == 0, result.stderr
+    assert command_path.is_symlink()
+    assert os.readlink(command_path) == str(sandbox.appimage_path)
+    assert sandbox.probe("--link-command") == PROBE_CURRENT

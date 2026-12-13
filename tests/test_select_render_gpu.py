@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import ctypes.util
 import os
+import re
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 import shutil
@@ -241,6 +242,66 @@ def test_sunshine_leaves_encoder_to_autodetect_for_unmapped_vendors() -> None:
 
     assert not any(line.startswith("encoder =") for line in rendered)
 
+
+CLIENT_RULES_TEMPLATE = REPO_ROOT / "packages/niri/files/config/niri/cfg/client-rules.kdl"
+RENDER_PCI = "0000:01:00.0"
+DESKTOP_PCI = "0000:05:00.0"
+
+
+def render_client_rules(desktop_pci: str) -> str:
+    return render_template(
+        CLIENT_RULES_TEMPLATE,
+        {"render_gpu.pci": RENDER_PCI, "desktop_gpu.pci": desktop_pci},
+    )
+
+
+@pytest.mark.skipif(shutil.which("dotman") is None, reason="dotman CLI not installed")
+def test_niri_client_rules_target_the_desktop_gpu_only_on_dual_gpu_hosts() -> None:
+    dual = render_client_rules(DESKTOP_PCI).splitlines()
+    assert any(line.strip() == "client-rule {" for line in dual)
+    assert f'    render-device "/dev/dri/by-path/pci-{DESKTOP_PCI}-render"' in dual
+
+    single = render_client_rules(RENDER_PCI).splitlines()
+    code = [line for line in single if not line.strip().startswith("//")]
+    assert not any("client-rule" in line or "render-device" in line for line in code)
+
+
+KDL_EXE_MATCH = re.compile(r'match exe=(?:r(#+)"(.*?)"\1|"(.*?)")')
+MATCHED_EXECUTABLES = [
+    "/opt/google/chrome/chrome",
+    "/usr/lib/electron43/electron",
+    "/usr/share/code/code",
+    "/tmp/.mount_t3codeOKjdcB/t3code",
+    "/tmp/tmp.X/appimage_extracted_abc/t3code",
+    "/usr/bin/ghostty",
+]
+UNMATCHED_EXECUTABLES = [
+    "/opt/google/chrome/chrome_crashpad_handler",
+    "/home/x/Applications/t3code.AppImage",
+    "/tmp/.mount_t3codeX/resources/resource-monitor/t3-resource-monitor",
+    "/usr/bin/code",
+    "/tmp/.mount_t3codeX/t3code_helper",
+]
+
+
+@pytest.mark.skipif(shutil.which("dotman") is None, reason="dotman CLI not installed")
+def test_niri_client_rules_match_exactly_the_heavy_desktop_apps() -> None:
+    rendered = render_client_rules(DESKTOP_PCI)
+    patterns = [raw or plain for _, raw, plain in KDL_EXE_MATCH.findall(rendered)]
+
+    for executable in MATCHED_EXECUTABLES:
+        assert any(re.search(pattern, executable) for pattern in patterns), executable
+    for executable in UNMATCHED_EXECUTABLES:
+        assert not any(re.search(pattern, executable) for pattern in patterns), executable
+
+
+@pytest.mark.skipif(shutil.which("dotman") is None, reason="dotman CLI not installed")
+@pytest.mark.skipif(shutil.which("niri") is None, reason="niri not installed")
+def test_niri_accepts_the_rendered_client_rules(tmp_path: Path) -> None:
+    config = tmp_path / "client-rules.kdl"
+    config.write_text(render_client_rules(DESKTOP_PCI))
+
+    subprocess.run(["niri", "validate", "-c", str(config)], check=True, capture_output=True, text=True, timeout=30)
 
 
 
