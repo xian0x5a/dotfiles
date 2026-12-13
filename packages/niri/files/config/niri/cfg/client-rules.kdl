@@ -2,7 +2,12 @@
 // the render GPU (`vars.render_gpu`, see debug.kdl). A client's GPU is fixed when it connects,
 // so rules match the connecting process's executable, not its windows. List only clients
 // that take their GPU from niri's dmabuf main device; see docs/render-gpu.md.
-{% if vars.desktop_gpu.pci != vars.render_gpu.pci -%}
+// Without a usable desktop GPU the file holds no rule and every client stays on the render GPU:
+// when it is unset, is the render GPU, or is not a Mesa GPU (the proprietary NVIDIA driver
+// cannot render the LINEAR buffers a rule offers, so Chromium would fall back to the CPU).
+{% if vars.desktop_gpu is defined and vars.desktop_gpu.pci
+      and vars.desktop_gpu.pci != vars.render_gpu.pci
+      and vars.desktop_gpu.vendor in ("amd", "intel") -%}
 client-rule {
     match exe="^/opt/google/chrome/chrome$"
     // Obsidian and any other app on Arch's system Electron.

@@ -251,7 +251,7 @@ DESKTOP_PCI = "0000:05:00.0"
 def render_client_rules(desktop_pci: str) -> str:
     return render_template(
         CLIENT_RULES_TEMPLATE,
-        {"render_gpu.pci": RENDER_PCI, "desktop_gpu.pci": desktop_pci},
+        {"render_gpu.pci": RENDER_PCI, "desktop_gpu.pci": desktop_pci, "desktop_gpu.vendor": "amd"},
     )
 
 

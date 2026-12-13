@@ -71,8 +71,8 @@ Set PCI addresses in `~/.config/dotman/repos/main/local.toml`:
 pci = "0000:01:00.0"
 
 # Optional: override the desktop GPU (set equal to render_gpu.pci to disable client rules).
-# Point it only at a Mesa GPU: the proprietary NVIDIA driver cannot render the LINEAR
-# buffers a client rule offers, so Chromium assigned to it falls back to software rendering.
+# Only a Mesa GPU (AMD, Intel) gets client rules: the proprietary NVIDIA driver cannot render
+# the LINEAR buffers a rule offers, so Chromium on it would fall back to software rendering.
 # [vars.desktop_gpu]
 # pci = "0000:79:00.0"
 ```
@@ -84,10 +84,12 @@ Each consumer uses a render command that runs the helper, which calls
 `vars.desktop_gpu.*` (`pci`, `vendor`):
 
 - `packages/niri` `cfg/debug.kdl`: `render-drm-device "/dev/dri/by-path/pci-<render_gpu.pci>-render"`.
-- `packages/niri` `cfg/client-rules.kdl`: when `desktop_gpu.pci != render_gpu.pci`, one
-  `client-rule` with `render-device "/dev/dri/by-path/pci-<desktop_gpu.pci>-render"` matching
-  Google Chrome, Arch's system Electron (Obsidian), VS Code, the T3 Code AppImage, and Ghostty;
-  on single-GPU hosts the file holds no rule.
+- `packages/niri` `cfg/client-rules.kdl`: when `desktop_gpu` is set, differs from `render_gpu`,
+  and is a Mesa GPU (`vendor` `amd` or `intel`), one `client-rule` with
+  `render-device "/dev/dri/by-path/pci-<desktop_gpu.pci>-render"` matching Google Chrome,
+  Arch's system Electron (Obsidian), VS Code, the T3 Code AppImage, and Ghostty. Otherwise the
+  file holds no rule and every client stays on `render_gpu`. If the rule's device is missing
+  when niri starts, niri keeps matched clients on its own render device and logs a warning.
 - `packages/hyprland-experiment` `drm_device.lua`: sets `AQ_DRM_DEVICES` to the resolved
   `/dev/dri/by-path/pci-<pci>-card` (`AQ_DRM_DEVICES` splits on `:`, so it must be `/dev/dri/cardN`).
 - `packages/linux/sunshine` `sunshine.conf`: `adapter_name = /dev/dri/by-path/pci-<pci>-render`
