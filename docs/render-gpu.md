@@ -50,7 +50,8 @@ in the fork's `docs/wiki/Configuration:-Client-Rules.md`.
    the largest memory window wins. On single-GPU hosts (or when only another discrete
    GPU remains), `desktop_gpu` falls back to `render_gpu` and offload is omitted.
 4. No GPU, a tie on memory window, or an unmatched override (`vars.render_gpu.pci` or
-   `vars.desktop_gpu.pci`) fails the render for every consumer.
+   `vars.desktop_gpu.pci`) fails the render for every consumer. dotman shows the reason
+   after the failed target's exit status.
 
 Why these signals: the boot-VGA flag follows the BIOS primary-display setting, PCIe slot
 flags need root, and NVIDIA exposes no VRAM size in sysfs. The memory window only separates
@@ -63,8 +64,10 @@ uv run scripts/select_render_gpu.py show
 ```
 
 It also warns when the desktop GPU has no Vulkan driver and names the package to install.
-`dotman push` does not show this warning: dotman keeps a successful render command's stderr
-to itself.
+`dotman push`, `pull` and `sync` show this warning as `warning: select_render_gpu: ...`
+under each target the script renders. The script marks the lines dotman may show with
+`dotman-warning:` (and a failure's reason with `dotman-error:`); dotman hides the rest of a
+render command's stderr.
 
 ## Override
 

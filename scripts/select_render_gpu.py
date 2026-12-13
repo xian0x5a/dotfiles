@@ -38,6 +38,11 @@ DISPLAY_CLASS_PREFIX = "0x03"
 VENDOR_NAMES = {"0x10de": "nvidia", "0x1002": "amd", "0x8086": "intel"}
 # Arch package with Mesa's Vulkan driver for a desktop GPU vendor.
 MESA_VULKAN_PACKAGES = {"amd": "vulkan-radeon", "intel": "vulkan-intel"}
+# dotman keeps a render command's stderr private except lines with these markers: a
+# warning on a successful render, or the reason for a failed one. Run by hand, they
+# print as is.
+DOTMAN_WARNING = "dotman-warning:"
+DOTMAN_ERROR = "dotman-error:"
 
 # Linux `include/linux/ioport.h`
 IORESOURCE_MEM = 0x200
@@ -219,12 +224,16 @@ def _supports_pci_bus_info(vulkan: ctypes.CDLL, device: ctypes.c_void_p) -> bool
     return any(extension.extensionName == VK_EXT_PCI_BUS_INFO for extension in extensions)
 
 
+def warn(message: str) -> None:
+    print(f"{DOTMAN_WARNING} select_render_gpu: {message}", file=sys.stderr)
+
+
 def read_vulkan_kinds() -> dict[str, str]:
     """Map PCI address -> Vulkan device type. Empty when Vulkan is unavailable."""
     try:
         vulkan = ctypes.CDLL("libvulkan.so.1")
     except OSError as error:
-        print(f"select_render_gpu: Vulkan unavailable ({error}); ranking by memory window only", file=sys.stderr)
+        warn(f"Vulkan unavailable ({error}); ranking by memory window only")
         return {}
     _declare_vulkan_signatures(vulkan)
 
@@ -235,7 +244,7 @@ def read_vulkan_kinds() -> dict[str, str]:
     instance = ctypes.c_void_p()
     result = vulkan.vkCreateInstance(ctypes.byref(create_info), None, ctypes.byref(instance))
     if result != VK_SUCCESS:
-        print(f"select_render_gpu: vkCreateInstance failed ({result}); ranking by memory window only", file=sys.stderr)
+        warn(f"vkCreateInstance failed ({result}); ranking by memory window only")
         return {}
 
     kinds: dict[str, str] = {}
@@ -282,10 +291,9 @@ def warn_if_desktop_gpu_lacks_vulkan(primary: Gpu, desktop: Gpu) -> None:
         return
     package = MESA_VULKAN_PACKAGES.get(desktop.vendor)
     install = f"; install {package}" if package else ""
-    print(
-        f"select_render_gpu: desktop GPU {desktop.pci} ({desktop.vendor}) has no Vulkan driver, so Vulkan apps "
-        f"assigned to it (GPUI apps such as herdr-app) run on the render GPU{install}",
-        file=sys.stderr,
+    warn(
+        f"desktop GPU {desktop.pci} ({desktop.vendor}) has no Vulkan driver, so Vulkan apps "
+        f"assigned to it (GPUI apps such as herdr-app) run on the render GPU{install}"
     )
 
 
@@ -345,7 +353,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         else:
             render(args.source)
     except GpuSelectionError as error:
-        print(f"select_render_gpu: {error}", file=sys.stderr)
+        print(f"{DOTMAN_ERROR} select_render_gpu: {error}", file=sys.stderr)
         return 1
     return 0
 
