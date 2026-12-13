@@ -23,9 +23,9 @@ that picks its GPU some other way still gets offered only LINEAR buffer formats.
   `__EGL_VENDOR_LIBRARY_FILENAMES` to Mesa: Mesa's EGL fails to initialize on an NVIDIA
   render node, and Chromium then falls back to software rendering.
 - Ghostty (GTK, OpenGL) follows the main device.
-- Apps that choose a GPU themselves do not follow it, for example GPUI apps such as herdr-app,
-  which pick a Vulkan device. A Vulkan app can use the iGPU only when the iGPU's Vulkan driver
-  (`vulkan-radeon` for AMD) is installed.
+- GPUI apps such as herdr-app pick a Vulkan device themselves and rank the main device's GPU
+  first, so they follow it too, but only once that GPU has a Vulkan driver (`vulkan-radeon` for
+  AMD). Without one they stay on `render_gpu`.
 
 Rules match the connecting process's executable (`exe`), because a client's GPU is fixed
 before it opens a window. Every window of one process shares one GPU (Chrome web apps run
