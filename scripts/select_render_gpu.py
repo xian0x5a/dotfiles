@@ -36,6 +36,8 @@ OVERRIDE_ENV = "DOTMAN_VAR_render_gpu__pci"  # dotman exports `vars.render_gpu.p
 DESKTOP_OVERRIDE_ENV = "DOTMAN_VAR_desktop_gpu__pci"  # dotman exports `vars.desktop_gpu.pci`
 DISPLAY_CLASS_PREFIX = "0x03"
 VENDOR_NAMES = {"0x10de": "nvidia", "0x1002": "amd", "0x8086": "intel"}
+# Arch package with Mesa's Vulkan driver for a desktop GPU vendor.
+MESA_VULKAN_PACKAGES = {"amd": "vulkan-radeon", "intel": "vulkan-intel"}
 
 # Linux `include/linux/ioport.h`
 IORESOURCE_MEM = 0x200
@@ -273,6 +275,20 @@ def select_host_gpus() -> tuple[Gpu, Gpu, list[Gpu]]:
     return primary, desktop, gpus
 
 
+def warn_if_desktop_gpu_lacks_vulkan(primary: Gpu, desktop: Gpu) -> None:
+    # Vulkan apps that niri assigns to the desktop GPU (GPUI apps such as herdr-app) pick
+    # among the GPUs Vulkan lists, so without a driver for it they silently stay on the render GPU.
+    if desktop == primary or desktop.kind is not None:
+        return
+    package = MESA_VULKAN_PACKAGES.get(desktop.vendor)
+    install = f"; install {package}" if package else ""
+    print(
+        f"select_render_gpu: desktop GPU {desktop.pci} ({desktop.vendor}) has no Vulkan driver, so Vulkan apps "
+        f"assigned to it (GPUI apps such as herdr-app) run on the render GPU{install}",
+        file=sys.stderr,
+    )
+
+
 def render_vars(primary: Gpu, desktop: Gpu) -> dict[str, str]:
     return {
         "render_gpu.pci": primary.pci,
@@ -301,10 +317,12 @@ def show() -> None:
         print(f"desktop: {desktop.pci} ({desktop_source})")
     else:
         print(f"desktop: {desktop.pci} (same as render; offload disabled)")
+    warn_if_desktop_gpu_lacks_vulkan(primary, desktop)
 
 
 def render(source: Path) -> None:
     primary, desktop, _ = select_host_gpus()
+    warn_if_desktop_gpu_lacks_vulkan(primary, desktop)
     # Inherits dotman's DOTMAN_* profile context; --var adds the selected GPUs on top.
     command = ["dotman", "render", "jinja"]
     for key, value in render_vars(primary, desktop).items():

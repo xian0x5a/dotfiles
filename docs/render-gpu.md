@@ -62,6 +62,10 @@ Inspect the decision:
 uv run scripts/select_render_gpu.py show
 ```
 
+It also warns when the desktop GPU has no Vulkan driver and names the package to install.
+`dotman push` does not show this warning: dotman keeps a successful render command's stderr
+to itself.
+
 ## Override
 
 Set PCI addresses in `~/.config/dotman/repos/main/local.toml`:
