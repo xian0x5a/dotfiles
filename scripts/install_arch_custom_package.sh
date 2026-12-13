@@ -43,8 +43,10 @@ fi
 cache_root=${XDG_CACHE_HOME:-"$HOME/.cache"}/makepkg/local
 pkgbuild_cache_parent="$cache_root/pkgbuilds"
 
-# paru/makepkg writes build artifacts into its build input. Never point it at
-# the dotfiles working tree; copy the PKGBUILD directory into cache first.
+# Build from a disposable copy in cache, never the dotfiles working tree:
+# makepkg rewrites `pkgver=` in the PKGBUILD whenever pkgver() exists, and
+# paru's CleanAfter resets a PKGBUILD dir to git HEAD (`git restore` plus
+# `git clean -fx`), which would discard uncommitted edits and untracked files.
 pkgbuild_name=$(basename "$pkgbuild_dir")
 pkgbuild_build_dir="$pkgbuild_cache_parent/$pkgbuild_name"
 build_dest="$cache_root/builds"
