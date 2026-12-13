@@ -14,7 +14,7 @@
   "compactIdleThreads": true,
   "idleCompaction": "beforeCacheExpires",
   "autoResumeLimitedThreads": true,
-  "linkedEnvironmentsEnabled": true,
+  "mcpGatewayEnabled": true,
   "sidebarAutoSettleOnMerge": false,
   "providerInstances": {
     "pi": {
@@ -58,6 +58,19 @@
     "claudeAgent": {
       "driver": "claudeAgent",
       "usageAccess": "allowed"
+    }
+  },
+  "mcpServers": {
+    "agent-workspace-linux": {
+      "enabled": true,
+      "transport": {
+        "type": "stdio",
+        "command": "agent-workspace-linux",
+        "args": [
+          "mcp"
+        ],
+        "env": []
+      }
     }
   }
 }
