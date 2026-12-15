@@ -11,9 +11,11 @@
   "enableAgentBrowserAccess": false,
   "providerDisplayNamesMigrated": true,
   "githubStarPromptDismissed": true,
+  "sidebarAutoSettleAfterDays": null,
   "compactIdleThreads": true,
   "idleCompaction": "beforeCacheExpires",
   "autoResumeLimitedThreads": true,
+  "promptSuggestionsEnabled": false,
   "mcpGatewayEnabled": true,
   "sidebarAutoSettleOnMerge": false,
   "providerInstances": {
