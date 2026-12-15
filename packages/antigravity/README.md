@@ -52,5 +52,5 @@ Telemetry (Settings > Account), the interface layout and the orchestrator models
 ## Not ported
 
 - Hooks: the Claude and pi configs have none.
-- Subagents: Claude's `browser-fetch` depends on Claude tool names, and agy has a built-in `/browser` subagent. The pi-format agents in `~/.agents/agents` depend on pi's model routing, and agy reads its own format from `~/.gemini/config/agents/`.
+- Subagents: Claude's `browser-fetch` depends on Claude tool names, and agy has a built-in `/browser` subagent (agy reads custom subagents from `~/.gemini/config/agents/`).
 - Status line: agy's `statusLine` JSON is close to Claude's, so `statusline.js` could be shared later. agy reports effort as `model.effort` and quota as `quota.<bucket>.remaining_fraction` instead of `rate_limits`.
