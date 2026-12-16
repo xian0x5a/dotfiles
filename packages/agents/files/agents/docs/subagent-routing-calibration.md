@@ -8,7 +8,7 @@ Procedure for updating `subagent-routing.md` when any trigger in its `Staleness`
 
 Read Artificial Analysis primary data rather than web-search summaries (search summaries fabricate per-effort numbers).
 
-- Read the latest `~/.agents/artifacts/outputs/dotfiles/*/subagent-routing-matrix-calibration/calibration-evidence.md` as the baseline for active margins, hands-on status, and omission reasons.
+- Read the latest `~/.agents/artifacts/outputs/dotfiles/*/subagent-routing-matrix-calibration/calibration-evidence.md` as the baseline for active margins, hands-on status, omission reasons, and provider billing status (subscribed vs. pay-as-you-go; confirm any billing change with the user).
 - Pull per-effort data for every listed model, new candidate, and same-provider sibling from `https://artificialanalysis.ai/models/<slug>`, plus real-harness data from `https://artificialanalysis.ai/agents/coding-agents`. Use an official AA API if one exposes per-effort and Coding Agent Index metrics; otherwise read the pages directly (falling back to the `browser` skill if HTTP fetch omits the scores). Record the AA Intelligence Index version and capture date.
 - Capture per `(model, effort)`: `II` (Intelligence Index), `Coding` = mean(`FrontierCode 2.0` [`FC2.0`], `Terminal-Bench 4.1` [`TB4.1`]), `Omniscience` and hallucination rate, single-task API cost (`$/task`), and latency (`time`). From Coding Agent Index, capture overall score, `FC2.0`, `SWE-Atlas-QnA`, `Terminal-Bench v4` (`TB4`), and `$/task`.
 
@@ -35,14 +35,14 @@ Assign each `(model, effort)` point to the **highest rung** whose bar it clears,
   - In `small`: pick the lowest `$/task` cell in that provider (breaking equal-cost ties by lower latency, then higher `II`).
   - In `standard`–`peak`: drop strictly dominated siblings, start from the lowest `$/task` cell (breaking equal-cost ties by lower latency, then higher `II`), and upgrade to a higher-scoring sibling when it gains ≥ 3 II while either staying within 10% of `$/task` or cutting latency by > 2× at ≤ 2× `$/task`. Keep qualifying non-bold cells plain for harnesses lacking the bold sibling.
 - **Row order**: sort rows top-to-bottom by highest `Omniscience` among each model's matrix-included cells (preserving each provider's internal size order on ties ≤ 1 pt).
-- **Provider cost order**: compare `$/task` of the bold cells across shared columns at each provider's week-averaged rate (accounting for off-peak discounts when AA evaluates at peak list prices) and update the cross-provider cost order in `subagent-routing.md` if it flips.
+- **Provider cost order**: rank subscribed providers ahead of pay-as-you-go API providers; within each group, compare `$/task` of the bold cells across shared columns at each provider's week-averaged rate (accounting for off-peak discounts when AA evaluates at peak list prices) and update the cross-provider cost order in `subagent-routing.md` if it flips.
 - **Role exceptions**: hands-on warnings and promotions stand until new hands-on evidence supersedes them.
 
 ## 4. Archive, review, and deploy
 
 Complete all four steps before closing:
 
-1. Save the per-effort table, Coding Agent Index table, `Active margins and hands-on status` section, and omission/bold rationale to `~/.agents/artifacts/outputs/dotfiles/<YYYY-MM-DD>/subagent-routing-matrix-calibration/calibration-evidence.md`.
+1. Save the per-effort table, Coding Agent Index table, provider billing status, `Active margins and hands-on status` section, and omission/bold rationale to `~/.agents/artifacts/outputs/dotfiles/<YYYY-MM-DD>/subagent-routing-matrix-calibration/calibration-evidence.md`.
 2. Update the AA index version, date, and matrix in `packages/agents/files/agents/docs/subagent-routing.md`. Search callers (`rg "subagent-routing" packages/agents/files/agents/`) to catch term or assumption drift.
 3. Run an independent cross-family review routed via `subagent-routing.md`'s own role table (`Final review of high-stakes changes` for structural or rule edits; `Code review` for single-row model updates), auditing the diff and artifact against resolution, retry, and missing-effort rules.
 4. Preview with `dotman --no-confirm sync main:agents.d_agents --dry-run`, then run `dotman --no-confirm sync main:agents.d_agents` (use `dotman --no-confirm push main:agents.d_agents` after `--dry-run` when adding a new file with no Sync Base). Verify live parity with `diff -q` on each edited file against `~/.agents/`, and commit in the `main` dotfiles repo.

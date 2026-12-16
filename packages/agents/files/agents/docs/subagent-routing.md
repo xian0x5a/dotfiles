@@ -23,7 +23,7 @@ Resolve the role's rung column to an available `(model, effort)` cell in this or
 1. Keep only models the harness reports as available.
 2. Apply hard constraints and role exceptions below.
 3. Within each provider, take its **bold** cell (best value in that provider for the column); if unavailable, take that provider's highest-row available plain cell.
-4. Across providers, prefer lower typical cost per task (`OpenAI < DeepSeek < Gemini < Claude`).
+4. Across providers, prefer subscribed providers before pay-as-you-go API, ordered by typical cost per task within each: `OpenAI < Gemini < Claude` (subscribed), then `DeepSeek` (pay-as-you-go). When a model is offered both ways, use the subscribed route.
 
 Rows run broadest knowledge first (by highest AA-Omniscience across each model's matrix cells), so moving up a row buys knowledge.
 
@@ -47,7 +47,7 @@ Rows run broadest knowledge first (by highest AA-Omniscience across each model's
   - *Peak exhausted*: when `peak` fails, switch to `New approach needed`; when every available `peak` family has failed, escalate to the user.
 - **Missing effort level**: if the harness lacks a cell's effort level, use the next higher level it offers; if none is higher, pick another row in that column.
 
-Calibrated to AA Intelligence Index v5.0.2 (2026-12-15) per `~/.agents/docs/subagent-routing-calibration.md`. Empty cells omit effort levels that miss a rung's bar or are dominated within the same model. Hands-on evidence overrides the index.
+Calibrated to AA Intelligence Index v5.0.2 (2026-12-16) per `~/.agents/docs/subagent-routing-calibration.md`. Empty cells omit effort levels that miss a rung's bar or are dominated within the same model. Hands-on evidence overrides the index.
 
 ### Role exceptions
 
@@ -62,4 +62,4 @@ Calibrated to AA Intelligence Index v5.0.2 (2026-12-15) per `~/.agents/docs/suba
 
 ## Staleness
 
-This doc is stale when you judge a pick in it a poor fit for a case, such as one that took repeated retries; when a provider (subscription) already in the matrix offers a better pick, shifts pricing enough to change value order, or ships a new version of a listed model; or when the matrix names a retired model. Then suggest an update to the user (naming the role, the pick that failed, and the pick that worked) and follow `~/.agents/docs/subagent-routing-calibration.md` when updating.
+This doc is stale when you judge a pick in it a poor fit for a case, such as one that took repeated retries; when a provider already in the matrix offers a better pick, shifts pricing enough to change value order, moves between subscribed and pay-as-you-go, or ships a new version of a listed model; or when the matrix names a retired model. Then suggest an update to the user (naming the role, the pick that failed, and the pick that worked) and follow `~/.agents/docs/subagent-routing-calibration.md` when updating.
