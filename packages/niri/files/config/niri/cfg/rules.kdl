@@ -115,7 +115,6 @@ window-rule {
 }
 
 window-rule {
-    match app-id=r#"(?i)^chrome-.*Surf%20Agent.*"#
     match app-id="surf-agent"
     open-on-workspace "stash"
     open-focused false
