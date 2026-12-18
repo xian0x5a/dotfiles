@@ -59,6 +59,8 @@ Avahi does not support wildcard interface filters. `deny-interfaces=veth*` would
 
 `linux/sunshine` depends on this package so Sunshine mDNS advertisement stays on the real LAN only. Sunshine clients should discover the host through the physical LAN address, not Docker/private/veth addresses.
 
+Since Sunshine 2026.10 (upstream PR #5914), Sunshine on Linux publishes its own `<host>-sunshine.local` address records, one per address on every up interface. Those records are scoped to their interface, so Avahi still announces only the allowed ones, but they all count against Avahi's per-entry-group limit (`entries-per-entry-group-max`, default 32). With `address_family = both`, the IPv6 link-locals of Docker veth peers push the count past 32, and every publish fails with `Too many entries`. That is why `linux/sunshine` sets `address_family = ipv4`, which leaves one record per Docker bridge plus the LAN address.
+
 ## IPv4-only advertisement
 
 `use-ipv6=no` and `publish-aaaa-on-ipv4=no` keep `.local` and DNS-SD records IPv4-only. On networks where the ISP router hands out global IPv6 prefixes without ULA, Apple and other IPv6-preferring LAN clients otherwise resolve `.local` to the host's global IPv6 address and time out against the host firewall on non-SSH ports.
