@@ -14,26 +14,26 @@ Read Artificial Analysis primary data rather than web-search summaries (search s
 
 ## 2. Place matrix cells
 
-Assign each `(model, effort)` point to the **highest rung** whose bar it clears, then put the **lowest effort** assigned to each rung in that cell. Leave a rung empty when no effort maps to it.
+Assign each reasoning `(model, effort)` point (excluding non-reasoning variants) to the **highest rung** whose bar it clears, then put the **lowest effort** assigned to each rung in that cell. Leave a rung empty when no effort maps to it.
 
 | Rung     | II bar | Coding bar |
 | -------- | ------ | ---------- |
-| small    | ≥ 25   | ≥ 19       |
-| standard | ≥ 48   | ≥ 45       |
-| frontier | ≥ 56   | ≥ 51       |
-| apex     | ≥ 61   | ≥ 54       |
-| peak     | ≥ 63.5 | ≥ 55       |
+| small    | ≥ 24   | ≥ 19       |
+| standard | ≥ 45   | ≥ 45       |
+| frontier | ≥ 53   | ≥ 51       |
+| apex     | ≥ 57.5 | ≥ 54       |
+| peak     | ≥ 60.5 | ≥ 55       |
 
-- **AA index rescaling**: if a new AA index version rescales scores so stable reference picks shift rungs, adjust the five bars so each reference pick lands in its original rung (`Haiku high` / `GPT Terra low` in `small`, `Neon medium` / `Hydrogen high` in `standard`, `Neon high` / `Opus xhigh` in `frontier`, `Fable high` / `Neon xhigh` in `apex`, `Fable max` in `peak`).
+- **AA index rescaling**: if a new AA index version rescales scores so stable reference picks shift rungs, adjust the five bars so each reference pick lands in its original rung (`Haiku high` / `GPT Terra low` in `small`, `Neon medium` / `GPT Sol medium` in `standard`, `Neon high` / `Opus xhigh` in `frontier`, `Fable high` / `Neon xhigh` in `apex`, `Fable max` in `peak`).
 - **Omit near-equal-cost lower rungs**: leave a cell empty when its `$/task` is ≥ 80% of a higher rung's cell on the same model (e.g. `Gemini Carbon` below `high`).
 - **New-model safety margin**: for a model with no hands-on record in the baseline artifact's `Active margins and hands-on status` section, when its raw `frontier`/`apex` picks clear a bar by < 1.5 II or its Coding Agent Index rank trails its Intelligence Index rank by ≥ 3 places, raise the `frontier` and `apex` cells by one effort level (placing a displaced effort in the rung below if that rung is empty). Record the model's status, raw picks, triggers, and exit condition in the artifact; remove the margin once hands-on runs clear the model without repeated retries or the Coding Agent Index rank gap closes below 3. Flag high Omniscience hallucination (> 55%) or lagging `SWE-Atlas-QnA` in `Role exceptions` for final review and advisor.
-- **Retire dominated models**: drop a model row when a same-provider sibling beats it on score, `$/task`, and latency across every effort that clears a rung bar.
+- **Retire dominated models**: drop a model row when a same-provider sibling, at the same or lower effort, beats it on `II`, `Coding`, and latency at every effort that clears a rung bar while costing less per task, or at most 10% more at the same per-token list price, and every active harness that offers the dropped model also offers a same-provider row with a cell in each column the dropped row filled. Never drop a row named in `Role exceptions`.
 
 ## 3. Bold winners, row order, and exceptions
 
 - **Bold**: mark at most one **bold** cell per provider in each column.
   - In `small`: pick the lowest `$/task` cell in that provider (breaking equal-cost ties by lower latency, then higher `II`).
-  - In `standard`–`peak`: drop strictly dominated siblings, start from the lowest `$/task` cell (breaking equal-cost ties by lower latency, then higher `II`), and upgrade to a higher-scoring sibling when it gains ≥ 3 II while either staying within 10% of `$/task` or cutting latency by > 2× at ≤ 2× `$/task`. Keep qualifying non-bold cells plain for harnesses lacking the bold sibling.
+  - In `standard`–`peak`: drop strictly dominated siblings, start from the lowest `$/task` cell (breaking equal-cost ties by lower latency, then higher `II`), and upgrade to a higher-scoring sibling when it gains ≥ 3 II while either staying within 10% of `$/task` or cutting latency by > 2× at ≤ 2.5× `$/task`. Keep qualifying non-bold cells plain for harnesses lacking the bold sibling.
 - **Row order**: sort rows top-to-bottom by highest `Omniscience` among each model's matrix-included cells (preserving each provider's internal size order on ties ≤ 1 pt).
 - **Provider cost order**: rank subscribed providers ahead of pay-as-you-go API providers; within each group, compare `$/task` of the bold cells across shared columns at each provider's week-averaged rate (accounting for off-peak discounts when AA evaluates at peak list prices) and update the cross-provider cost order in `subagent-routing.md` if it flips.
 - **Role exceptions**: hands-on warnings and promotions stand until new hands-on evidence supersedes them.

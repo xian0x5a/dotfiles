@@ -27,19 +27,19 @@ Resolve the role's rung column to an available `(model, effort)` cell in this or
 
 Rows run broadest knowledge first (by highest AA-Omniscience across each model's matrix cells), so moving up a row buys knowledge.
 
-| Model           | small        | standard     | frontier    | apex        | peak      |
-| --------------- | ------------ | ------------ | ----------- | ----------- | --------- |
-| Claude Fable    |              | **`low`**    |             | **`high`**  | **`max`** |
-| Gemini Neon     | `low`        | **`medium`** | **`high`**  | **`xhigh`** |           |
-| Gemini Carbon   |              |              | `high`      |             |           |
-| GPT Astra       | `low`        | `medium`     | **`high`**  | **`xhigh`** | **`max`** |
-| Gemini Hydrogen | **`medium`** | `high`       |             |             |           |
-| Claude Opus     | `low`        | `high`       | **`xhigh`** |             |           |
-| GPT Sol         | `low`        | **`medium`** | `max`       |             |           |
-| GPT Terra       | **`low`**    | `max`        |             |             |           |
-| Claude Sonnet   | `medium`     | `xhigh`      |             |             |           |
-| Claude Haiku    | **`high`**   |              |             |             |           |
-| DeepSeek Flash  | **`max`**    |              |             |             |           |
+| Model          | small        | standard     | frontier    | apex        | peak      |
+| -------------- | ------------ | ------------ | ----------- | ----------- | --------- |
+| Claude Fable   |              | **`low`**    |             | **`high`**  | **`max`** |
+| Gemini Neon    | `low`        | **`medium`** | **`high`**  | **`xhigh`** |           |
+| Gemini Carbon  |              |              | `high`      |             |           |
+| Gemini Helium  | **`medium`** | `high`       |             |             |           |
+| GPT Astra      | `low`        | `medium`     | **`high`**  | **`xhigh`** | **`max`** |
+| Claude Opus    | `low`        | `high`       | **`xhigh`** |             |           |
+| GPT Sol        | `low`        | **`medium`** | `max`       |             |           |
+| GPT Terra      | **`low`**    | `max`        |             |             |           |
+| Claude Sonnet  | `medium`     | `xhigh`      |             |             |           |
+| Claude Haiku   | **`high`**   |              |             |             |           |
+| DeepSeek Flash | **`high`**   |              |             |             |           |
 
 - **Retry after a failure**: first give the subagent a way to check its own work (a test, a build, a script) if it had none. Then step up on the matrix:
   - *More thought*: move right to the next cell in the same row; if the row has no cell further right, resolve the next column using steps 1–4 above.
@@ -47,7 +47,7 @@ Rows run broadest knowledge first (by highest AA-Omniscience across each model's
   - *Peak exhausted*: when `peak` fails, switch to `New approach needed`; when every available `peak` family has failed, escalate to the user.
 - **Missing effort level**: if the harness lacks a cell's effort level, use the next higher level it offers; if none is higher, pick another row in that column.
 
-Calibrated to AA Intelligence Index v5.0.2 (2026-12-16) per `~/.agents/docs/subagent-routing-calibration.md`. Empty cells omit effort levels that miss a rung's bar or are dominated within the same model. Hands-on evidence overrides the index.
+Calibrated to AA Intelligence Index v5.1 (2026-12-18) per `~/.agents/docs/subagent-routing-calibration.md`. Empty cells omit effort levels that miss a rung's bar or are dominated within the same model. Hands-on evidence overrides the index.
 
 ### Role exceptions
 
