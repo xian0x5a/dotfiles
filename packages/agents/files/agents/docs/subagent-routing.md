@@ -47,7 +47,7 @@ Rows run broadest knowledge first (by highest AA-Omniscience across each model's
   - *Peak exhausted*: when `peak` fails (or a hard constraint leaves no qualifying `peak` cell), switch to `New approach needed`; when every qualifying `peak` family has failed (or none remains), escalate to the user.
 - **Missing effort level**: if the harness lacks a cell's effort level, use the next higher level it offers; if none is higher, pick another row in that column.
 
-Calibrated to AA Intelligence Index v5.1 (2026-12-21) per `~/.agents/docs/subagent-routing-calibration.md`. Empty cells omit effort levels that miss a rung's bar or are dominated within the same model. Hands-on evidence overrides the index.
+Matrix cells calibrated to AA Intelligence Index v5.1 (2026-12-21) for convergent cost/effort tiering (Track B cross-check against Epoch AI and ARC-AGI-3 Standard pending next benchmark run; recalibrations follow `~/.agents/docs/subagent-routing-calibration.md`). Empty cells omit effort levels that miss a rung's bar or are dominated within the same model. Hands-on behavioral evidence overrides all benchmarks.
 
 ### Role exceptions
 
