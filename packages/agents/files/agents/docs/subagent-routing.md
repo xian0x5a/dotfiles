@@ -2,19 +2,19 @@
 
 Heuristic reference for routing each subagent by role to a `(model, effort)` pair via capability rungs, plus budget and scope rules. The parent may pick a higher rung when the task needs it.
 
-| Role                                                                     | Rung     |
-| ------------------------------------------------------------------------ | -------- |
-| Mechanical search, extraction, reformatting                              | small    |
-| Implementation or tests: instructions/plan cover it, or gaps are routine | standard |
-| Implementation where gaps need expertise and errors may pass tests       | frontier |
-| Code review                                                              | frontier |
-| Debugging without a lead                                                 | apex     |
-| New approach needed: known approaches have stalled                       | peak     |
-| Final review of high-stakes changes                                      | peak     |
-| Advisor: second opinion on a decision                                    | peak     |
+| Role                                                                              | Rung     |
+| --------------------------------------------------------------------------------- | -------- |
+| Mechanical search, extraction, reformatting                                       | small    |
+| Implementation or tests: instructions/plan cover it, or gaps are routine          | standard |
+| Implementation where gaps need expertise and errors may pass tests                | frontier |
+| Code review                                                                       | frontier |
+| Debugging without a lead                                                          | apex     |
+| New approach needed: novel mechanism/research design, or known approaches stalled | peak     |
+| Final review of high-stakes changes                                               | peak     |
+| Advisor: second opinion on a decision                                             | peak     |
 
 - Give review a rung at or above the implementation it checks: implementer mistakes get caught downstream, a reviewer's miss ships silently.
-- New approach needed: pick a provider family other than the one that stalled, if one meets the rung; more effort from the same model searches the same ground.
+- New approach needed: when unstalling, pick a provider family other than the one that stalled, if one meets the rung; more effort from the same model searches the same ground.
 
 ## Matrix
 
@@ -42,18 +42,19 @@ Rows run broadest knowledge first (by highest AA-Omniscience across each model's
 | DeepSeek Flash    | **`high`**   |              |             |              |             |
 
 - **Retry after a failure**: first give the subagent a way to check its own work (a test, a build, a script) if it had none. Then step up on the matrix:
-  - *More thought*: resolve the column right of the current cell within the same provider (steps 1–3); if none qualifies, resolve that column across all providers (steps 1–5), or treat as *Peak exhausted* if no column to the right qualifies.
-  - *Missing knowledge or skill*: among rows above the current one that have a cell at or right of the current cell's column, resolve candidates using steps 1–5 above and take the chosen row's leftmost qualifying cell; if no candidate exists, treat as *Peak exhausted*.
-  - *Peak exhausted*: when `peak` fails, switch to `New approach needed`; when every available `peak` family has failed, escalate to the user.
+  - *More thought*: resolve the column right of the current cell within the same provider (steps 1–3); if none qualifies, resolve that column across all providers (steps 1–5, keeping step 2 hard constraints enforced), or treat as *Peak exhausted* if no qualifying cell exists.
+  - *Missing knowledge or skill*: among rows above the current one that have a cell at or right of the current cell's column, resolve candidates using steps 1–5 above (step 2 hard constraints evaluate against all harness-available families, not just rows above—never escalate a hard-constrained subagent into `Claude`; spawn a separate factual-reference subagent if only an isolated lookup is needed) and take the chosen row's leftmost qualifying cell; if no candidate exists, treat as *Peak exhausted*.
+  - *Peak exhausted*: when `peak` fails (or a hard constraint leaves no qualifying `peak` cell), switch to `New approach needed`; when every qualifying `peak` family has failed (or none remains), escalate to the user.
 - **Missing effort level**: if the harness lacks a cell's effort level, use the next higher level it offers; if none is higher, pick another row in that column.
 
 Calibrated to AA Intelligence Index v5.1 (2026-12-21) per `~/.agents/docs/subagent-routing-calibration.md`. Empty cells omit effort levels that miss a rung's bar or are dominated within the same model. Hands-on evidence overrides the index.
 
 ### Role exceptions
 
-- **ML, statistics, recursive self-improvement (RSI), GPU/accelerator compute-kernel optimization, or research-level math/TCS/cryptanalysis** (training, model design, experiments, statistical models, agent loops that propose, ship, and measure their own improvements; GPU/ML-accelerator compute-kernel optimization; research in cryptography, number theory, complexity theory, quantum algorithms, algebraic geometry, and combinatorics — not routine TLS/hashing or ordinary driver/graphics code), in any role including review: hard constraint overriding the rankings below — use the `Claude` family only when no other family meets the rung, then get a non-Anthropic review when another family is available. (Anthropic limits Claude 5.x capabilities or blocks requests in LLM pretraining, accelerator kernels, and research-level math/cryptanalysis, and Opus 5.6 shows prompt-sensitive GPU-kernel slowdowns.)
-- **Final review and advisor**: both start at `peak` because misses ship silently; keep advisor exchanges short (a question in, an answer back). `Gemini Carbon (high)` counts as `peak` for these two roles. Rank available `peak` picks: (1) a different family than the parent, preferring `Gemini Carbon (high)`, then `Claude Fable 5.2 (max)`, then `Claude Opus 5.6 (xhigh)` (until hands-on results clear Opus 5.6's undisclosed overcaution and lower Coding Agent repo Q&A), ahead of `GPT Astra (max)` (until hands-on results clear Astra's higher Omniscience hallucination and weaker Coding Agent repo Q&A); (2) the parent family's `peak` pick in the same preference order when no other family is available.
-- **New approach needed**: `Gemini Neon (xhigh)` counts as `peak`; it overclaims, so verify its results independently.
+- **ML, statistics, recursive self-improvement (RSI), GPU/accelerator compute-kernel optimization, or research-level math/TCS/cryptanalysis** (training, model design, experiments, statistical models, agent loops that propose, ship, and measure their own improvements; GPU/ML-accelerator compute-kernel optimization; research in cryptography, number theory, complexity theory, quantum algorithms, algebraic geometry, and combinatorics — not routine TLS/hashing or ordinary driver/graphics code), in any role including review: hard constraint overriding the rankings below — exclude the `Claude` family whenever another available family meets the rung or already covers `apex` (so stepping up to an empty non-`Claude` `peak` cell treats as *Peak exhausted* rather than leaking to `Claude`); use `Claude` only when no other available family reaches the rung (or `apex`), then get a non-Anthropic review when another family is available. (Anthropic limits Claude 5.x capabilities or blocks requests in LLM pretraining, accelerator kernels, and research-level math/cryptanalysis, and Opus 5.6 shows prompt-sensitive GPU-kernel slowdowns.)
+- **Open-ended or innovation-driven research, methodology, selection/evaluation rules, and novel mechanism design** (research workflows, hypothesis/mechanism exploration, feature/signal/gating/scoring rules, and agent rules or skills governing research/novelty), in any role including review and `Advisor`: hard constraint overriding the rankings below — exclude the `Claude` family whenever another available family meets the rung or already covers `apex` (so stepping up to an empty non-`Claude` `peak` cell or retrying *Missing knowledge or skill* treats as *Peak exhausted* rather than leaking to `Claude`; when only `Claude` qualifies, warn and escalate to the user rather than letting `Claude` silently author or gate methodology/selection rules). Carve-out: in innovative projects, `Claude` may still run subagents whose brief is explicitly scoped to targeted error-checking (concrete bugs, data leakage, contract violations) or factual reference, with methodology, scoring/gating criteria, and kill/stop decisions kept out of scope. (Hands-on evidence: Claude systematically introduces null bias, stacked rejection gates, myopic linear filtering, and Type II error traps.)
+- **Final review and advisor**: both start at `peak` because misses ship silently; keep advisor exchanges short (a question in, an answer back). `Gemini Carbon (high)` counts as `peak` for these two roles. Rank available `peak` picks (after applying the hard constraints above): (1) a different family than the parent, preferring `Gemini Carbon (high)`, then `Claude Fable 5.2 (max)`, then `Claude Opus 5.6 (xhigh)` (until hands-on results clear Opus 5.6's undisclosed overcaution and lower Coding Agent repo Q&A), ahead of `GPT Astra (max)` (until hands-on results clear Astra's higher Omniscience hallucination and weaker Coding Agent repo Q&A); (2) the parent family's `peak` pick in the same preference order when no other qualifying family is available.
+- **New approach needed**: `Gemini Neon (xhigh)` counts as `peak`; it overclaims, so verify its results independently. Exclude the `Claude` family whenever another qualifying `peak` family is available (when unstalling, another non-stalled `peak` family, unless an ML or research/innovation hard constraint above also excludes `Claude`).
 
 ## Budget and scope
 

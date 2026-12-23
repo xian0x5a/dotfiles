@@ -22,7 +22,7 @@
 
 ## Instruction Precedence
 
-- For workflow preferences: explicit user instructions > AGENTS.md > tool guidance > skills.
+- For workflow preferences: explicit user instructions > AGENTS.md > tool guidance > skills; a task-specific skill invoked by AGENTS.md or triggered by the domain (such as `novelty-first` or `prototype`) supersedes general engineering defaults within its scope.
 - When an instruction blocks requested work, identify the file and rule, explain the conflict, and continue unblocked work.
 
 ## Disk Operations
@@ -57,13 +57,12 @@
 
 ## Problem Solving
 
+- In competitive, reflexive, or open-ended domains—or whenever conventional options leave a gap—use `novelty-first` proactively from framing through implementation, keeping the unconventional mechanism intact instead of collapsing it back into a conventional baseline.
 - Check for a fresh design, simpler and more general, before patching when either holds:
   - the patch covers only a narrow case, more so when it is complicated;
   - review still finds real shortcomings after three rounds.
-- For consequential designs, challenge the proposal with a concrete failure case and address it before implementation.
 - Use first principles thinking
-- Grow the system in layers. Start from the smallest version that works end to end, and add each new capability on top of a product that already works. Never trade a working product for unfinished complexity.
-- When choosing between viable solutions, use a scored weighted decision matrix: criteria from the user's goals and constraints, numeric weights summing to 100%, each option scored 1–5 per criterion, and a weighted total per option. Recommend the top total, or justify picking another.
+- When choosing between well-characterized, comparable solutions, use a scored weighted decision matrix: criteria from the user's goals and constraints, numeric weights summing to 100%, each option scored 1–5 per criterion, and a weighted total per option. Recommend the top total, or justify picking another. For uncertain or asymmetric-upside bets, compare structural advantage, downside cost, and the cheapest informative test instead of averaging guessed scores.
 
 ## Legacy Handling
 
@@ -72,8 +71,8 @@
 
 ## Coding
 
-- Choose the simplest implementation that fully meets the current requirements; when none on the table does, name the gap and use `novelty-first`. Leave out speculative abstractions, configuration, and indirection, and accept no stopgap meant to be replaced later.
-- Prefer dependencies already in the project, then established, well-maintained libraries that reduce complexity or improve reliability, before writing your own code. Work from the latest docs (via the web) and types of the libraries, tools, and APIs you use, including before concluding one lacks a capability.
+- For well-specified or commodity code, choose the simplest implementation that meets the requirements without speculative abstractions, configuration, or indirection, and avoid stopgaps in maintained production code (disposable prototypes and hypothesis-testing experiments are fine; keep intentional novel mechanisms or representations intact rather than flattening them into simpler templates).
+- For commodity plumbing and infrastructure, prefer dependencies already in the project, then established, well-maintained libraries before writing custom code (build custom code freely when the mechanism itself is the differentiator). Work from the latest docs (via the web) and types of the libraries, tools, and APIs you use, including before concluding one lacks a capability.
 - Let names and structure explain the code; comment only what they can't. Always comment hidden invariants and the reason, constraint, or symptom behind arbitrary-looking code.
 - Declarative over imperative.
 - Keep components modular and concerns clearly separated.
@@ -83,7 +82,7 @@
 
 ## Verification
 
-Applies to non-trivial changes. The *implementer* changes production code; a test agent or reviewer performs only its own role and spawns no verification agents.
+Applies to non-trivial changes to maintained or shipping code (not throwaway prototypes or exploratory experiments, where fail-fast assertions and direct runs suffice until graduating to production). The *implementer* changes production code; a test agent or reviewer performs only its own role and spawns no verification agents.
 
 - Before changing existing behavior, check dependent callers and tests, and run those tests after the change. Guard invariants at the cheapest layer that holds them: types or static checks, then fail-fast assertions or constraints in production code, then tests.
 - Match verification cost to risk: when static checks, production assertions, existing tests, and a direct run cover the change, stop without spawning a test agent and state how it was verified in the handoff.
