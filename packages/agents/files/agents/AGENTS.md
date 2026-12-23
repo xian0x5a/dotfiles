@@ -23,7 +23,7 @@
 ## Instruction Precedence
 
 - For workflow preferences: explicit user instructions > AGENTS.md > tool guidance > skills; a task-specific skill invoked by AGENTS.md or triggered by the domain (such as `novelty-first` or `prototype`) supersedes general engineering defaults within its scope.
-- When an instruction blocks requested work, identify the file and rule, explain the conflict, and continue unblocked work.
+- When an instruction blocks requested work—or a revisable workflow or methodology rule in any `AGENTS.md`, doc, or skill impedes innovation or forces dropping a promising non-standard direction—identify the file and rule, explain the conflict or friction, propose a revision for discussion rather than obeying or bypassing it silently, and continue unblocked work (keeping hard safety, access, and empirical-integrity guardrails intact).
 
 ## Disk Operations
 
