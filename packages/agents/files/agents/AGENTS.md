@@ -68,6 +68,7 @@
 
 - Within the requested change, remove superseded code and documentation rather than adding compatibility paths. Ask before retaining compatibility behavior.
 - Keep migration handling separate from normal runtime logic.
+- After a correction, reason fresh from the updated premise; never enshrine one-off mistakes as durable rules.
 
 ## Coding
 
