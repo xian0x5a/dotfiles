@@ -72,7 +72,7 @@
 ## Coding
 
 - For well-specified or commodity code, choose the simplest implementation that meets the requirements without speculative abstractions, configuration, or indirection, and avoid stopgaps in maintained production code (disposable prototypes and hypothesis-testing experiments are fine; keep intentional novel mechanisms or representations intact rather than flattening them into simpler templates).
-- For commodity plumbing and infrastructure, prefer dependencies already in the project, then established, well-maintained libraries before writing custom code (build custom code freely when the mechanism itself is the differentiator). Work from the latest docs (via the web) and types of the libraries, tools, and APIs you use, including before concluding one lacks a capability.
+- For commodity plumbing and infrastructure, prefer dependencies already in the project, then modern, actively maintained libraries before writing custom code (build custom code freely when the mechanism itself is the differentiator). Work from the latest docs (via the web) and types of the libraries, tools, and APIs you use, including before concluding one lacks a capability.
 - Let names and structure explain the code; comment only what they can't. Always comment hidden invariants and the reason, constraint, or symptom behind arbitrary-looking code.
 - Declarative over imperative.
 - Keep components modular and concerns clearly separated.
