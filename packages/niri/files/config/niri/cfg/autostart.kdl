@@ -19,6 +19,8 @@ spawn-sh-at-startup "autolock=0; if [ \"${AUTOLOGIN_SESSION:-0}\" = \"1\" ]; the
 // spawn-sh-at-startup "/usr/lib/polkit-kde-authentication-agent-1 &" // Polkit (KDE)
 
 spawn-at-startup "launch-desktop-app" "memos" "^webapp-memos[.]desktop$"
+spawn-at-startup "launch-desktop-app" "Gmail Web" "^webapp-gmail[.]desktop$"
+spawn-at-startup "launch-desktop-app" "Outlook Web" "^webapp-outlook[.]desktop$"
 spawn-at-startup "obsidian"
 // Pin the menu entry installed by `install_appimage.sh`; the app also writes a hidden
 // `com.t3tools.T3Code.desktop` URL handler with the same name.

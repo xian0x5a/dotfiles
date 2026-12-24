@@ -78,6 +78,13 @@ window-rule {
 }
 
 window-rule {
+    // Mail `--app` web-app windows; titles follow the page, so match app-id.
+    match app-id=r#"^chrome-mail\.google\.com_"#
+    match app-id=r#"^chrome-outlook\.live\.com_"#
+    open-on-workspace "stash"
+}
+
+window-rule {
     match title=r#"(?i)^ChatGPT\b"#
     // ChatGPT `--app` web-app window; its title follows the page, so match app-id.
     match app-id=r#"chatgpt\.com"#
