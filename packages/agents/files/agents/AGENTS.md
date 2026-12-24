@@ -62,7 +62,7 @@
   - the patch covers only a narrow case, more so when it is complicated;
   - review still finds real shortcomings after three rounds.
 - Use first principles thinking
-- When choosing between well-characterized, comparable solutions, use a scored weighted decision matrix: criteria from the user's goals and constraints, numeric weights summing to 100%, each option scored 1–5 per criterion, and a weighted total per option. Recommend the top total, or justify picking another. For uncertain or asymmetric-upside bets, compare structural advantage, downside cost, and the cheapest informative test instead of averaging guessed scores.
+- When choosing between viable options, use a scored weighted decision matrix: criteria from the user's goals and constraints (when exploring, weight upside/edge and test cost over familiarity), numeric weights summing to 100%, each option scored 0–5 by default (`0` = absent or worst conventional, `5` = best conventional)—allowed on the same scale with explicit justification to exceed `5` for a genuine step-change or asymmetric edge, or drop below `0` only for active harm or severe/irreversible downside (reversible uncertainty stays `≥0`; flag uncertain estimates with `?`)—and a weighted total per option. Recommend the top total, or justify picking another.
 
 ## Legacy Handling
 
