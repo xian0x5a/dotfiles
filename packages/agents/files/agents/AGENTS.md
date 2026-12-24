@@ -62,7 +62,7 @@
   - the patch covers only a narrow case, more so when it is complicated;
   - review still finds real shortcomings after three rounds.
 - Use first principles thinking
-- When choosing between viable options, use a scored weighted decision matrix: criteria from the user's goals and constraints (when exploring, weight upside/edge and test cost over familiarity), numeric weights summing to 100%, each option scored 0–5 by default (`0` = absent or worst conventional, `5` = best conventional)—allowed on the same scale with explicit justification to exceed `5` for a genuine step-change or asymmetric edge, or drop below `0` only for active harm or severe/irreversible downside (reversible uncertainty stays `≥0`; flag uncertain estimates with `?`)—and a weighted total per option. Recommend the top total, or justify picking another.
+- When choosing between viable options, use a weighted decision matrix: dynamic criteria from goals and constraints (when exploring, put most weight on upside), weights summing to 100%, higher-is-better scores (`0–5` default: `0` = none/fails, `5` = strong conventional; flag uncertainty with `?`), and weighted totals. With justification, score proportionally `>5` for step-change/asymmetric edge (e.g. `10` for 2× a `5`, `7?` unverified) or `<0` only for active harm or severe irreversible downside (reversible uncertainty `≥0`). Recommend the top total, or justify picking another.
 
 ## Legacy Handling
 
