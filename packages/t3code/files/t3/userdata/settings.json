@@ -28,7 +28,7 @@
     "dsh": {
       "driver": "acpRegistry",
       "displayName": "DeepSeek Harness",
-      "enabled": true,
+      "enabled": false,
       "config": {
         "source": "local",
         "commandPath": "dsh",
@@ -45,7 +45,7 @@
     "claudeLean": {
       "driver": "claudeAgent",
       "displayName": "LeanClaude",
-      "enabled": true,
+      "enabled": false,
       "usageAccess": "allowed",
       "config": {
         "launchArgs": "--system-prompt-file __USER_HOME__/.claude/system-prompt.md"
@@ -59,6 +59,7 @@
     },
     "claudeAgent": {
       "driver": "claudeAgent",
+      "enabled": false,
       "usageAccess": "allowed"
     }
   },
