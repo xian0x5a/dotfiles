@@ -64,6 +64,15 @@
       "usageAccess": "allowed"
     }
   },
+  "textGenerators": {
+    "llama-swap": {
+      "kind": "openaiCompatible",
+      "label": "llama-swap",
+      "baseUrl": "https://llama.service.xianzzz.com/v1",
+      "apiKey": "",
+      "enabled": true
+    }
+  },
   "mcpServers": {
     "agent-workspace-linux": {
       "enabled": true,
