@@ -47,7 +47,7 @@ Telemetry (Settings > Account), the interface layout and the orchestrator models
 
 ## MCP servers
 
-`~/.gemini/config/mcp_config.json` registers the same servers as Claude Code's `~/.claude.json`, so both agents get the same tools. A server without `tools.eager` loads its tools on demand, like Claude Code's tool search; agy lists them under `Lazy:` and writes their schemas to `~/.gemini/antigravity-cli/mcp/<server>/`. `disabledTools` hides `agent-workspace-linux`'s workspace browser (`workspace_open_browser`, `workspace_browser_*`): web tasks go to the `browser` skill, and the server is for desktop GUI apps. Claude Code hides the same tools through `permissions.deny`.
+`~/.gemini/config/mcp_config.json` is kept empty (`{"mcpServers": {}}`). T3 Code symlinks this file into its Antigravity profile and marks Antigravity unavailable for text generation (`supportsTextGeneration = false`) whenever `config/mcp_config.json` has any server entry, because `agy acp` has no per-invocation flag to skip profile MCP servers. Inside T3 Code, `agent-workspace-linux` is still supplied by T3 Code's own `settings.json`; standalone `agy` and the desktop app run without it.
 
 ## Not ported
 
