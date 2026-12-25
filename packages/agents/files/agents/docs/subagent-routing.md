@@ -2,16 +2,16 @@
 
 Heuristic reference for routing each subagent by role to a `(model, effort)` pair via capability rungs, plus budget and scope rules. The parent may pick a higher rung when the task needs it.
 
-| Role                                                                                           | Rung     |
-| ---------------------------------------------------------------------------------------------- | -------- |
-| Mechanical search, extraction, reformatting                                                    | small    |
-| Implementation or tests: instructions/plan cover it, or gaps are routine                       | standard |
-| Implementation where gaps need expertise and errors may pass tests                             | frontier |
-| Code review (default pre-ship audit: routine code, docs, configs, test-covered changes)        | frontier |
-| Debugging without a lead                                                                       | apex     |
-| New approach needed: novel mechanism/research design, or known approaches stalled              | peak     |
-| Final review (high-stakes: architecture, security, irreversible data/migrations, global rules) | peak     |
-| Advisor: second opinion on a decision                                                          | peak     |
+| Role | Rung |
+| --- | --- |
+| Mechanical search, extraction, reformatting | small |
+| Implementation or tests: instructions/plan cover it, or gaps are routine | standard |
+| Implementation where gaps need expertise and errors may pass tests | frontier |
+| Code review (default pre-ship audit: routine code, docs, configs, test-covered changes) | frontier |
+| Debugging without a lead | apex |
+| New approach needed: novel mechanism/research design, or known approaches stalled | peak |
+| Final review (high-stakes: architecture, security, irreversible data/migrations, global rules) | peak |
+| Advisor: second opinion on a decision | peak |
 
 - Default pre-ship audits to `Code review` (`frontier`), raising to the implementation's rung whenever higher (using `Final review` at `peak`): implementer mistakes get caught downstream, a reviewer's miss ships silently. Reserve `Final review` (`peak`) otherwise for high-stakes changes where a subtle, unguarded miss is costly (architecture/protocol contracts, security/permissions, irreversible data/migrations, or global agent/methodology rules).
 - New approach needed: when unstalling, pick a provider family other than the one that stalled, if one meets the rung; more effort from the same model searches the same ground.
@@ -28,18 +28,18 @@ Resolve the role's rung column to an available `(model, effort)` cell in this or
 
 Rows run broadest knowledge first (by highest AA-Omniscience across each model's matrix cells), so moving up a row buys knowledge.
 
-| Model             | small        | standard     | frontier    | apex         | peak        |
-| ----------------- | ------------ | ------------ | ----------- | ------------ | ----------- |
-| Claude Opus 5.6   |              |              | **`low`**   | **`medium`** | **`xhigh`** |
-| Claude Fable 5.2  |              | `low`        |             | `high`       | `max`       |
-| Claude Sonnet 5.6 |              | **`low`**    | `xhigh`     | `max`        |             |
-| Gemini Neon       | `low`        | **`medium`** | **`high`**  | **`xhigh`**  |             |
-| Gemini Carbon     |              |              | `high`      |              |             |
-| Gemini Helium     | **`medium`** | `high`       |             |              |             |
-| GPT Astra         | `low`        | `medium`     | **`high`**  | **`xhigh`**  | **`max`**   |
-| GPT Sol           | `low`        | **`medium`** | `max`       |              |             |
-| GPT Terra         | **`low`**    | `max`        |             |              |             |
-| DeepSeek Flash    | **`high`**   |              |             |              |             |
+| Model | small | standard | frontier | apex | peak |
+| --- | --- | --- | --- | --- | --- |
+| Claude Opus 5.6 | | | **`low`** | **`medium`** | **`xhigh`** |
+| Claude Fable 5.2 | | `low` | | `high` | `max` |
+| Claude Sonnet 5.6 | | **`low`** | `xhigh` | `max` | |
+| Gemini Neon | `low` | **`medium`** | **`high`** | **`xhigh`** | |
+| Gemini Carbon | | | `high` | | |
+| Gemini Helium | **`medium`** | `high` | | | |
+| GPT Astra | `low` | `medium` | **`high`** | **`xhigh`** | **`max`** |
+| GPT Sol | `low` | **`medium`** | `max` | | |
+| GPT Terra | **`low`** | `max` | | | |
+| DeepSeek Flash | **`high`** | | | | |
 
 - **Retry after a failure**: first give the subagent a way to check its own work (a test, a build, a script) if it had none. Then step up on the matrix:
   - *More thought*: resolve the column right of the current cell within the same provider (steps 1–3); if none qualifies, resolve that column across all providers (steps 1–5, keeping step 2 hard constraints enforced), or treat as *Peak exhausted* if no qualifying cell exists.
