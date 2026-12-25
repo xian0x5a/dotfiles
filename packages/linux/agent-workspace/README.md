@@ -5,7 +5,7 @@
 ## Pieces in other packages
 
 - `nodejs`: `~/.npmrc` lists `@agent-sh/agent-workspace-linux` in `allow-scripts`. npm 12 blocks the install scripts of unlisted packages, and this package's postinstall is what downloads and checksums the native binary.
-- `claude`, `pi-coding-agent`: each registers the MCP server as `agent-workspace-linux mcp` and hides the workspace browser tools (`workspace_open_browser`, `workspace_browser_*`). Their tools load on demand in both: Claude Code tool search, pi's codemode. (`antigravity` keeps `~/.gemini/config/mcp_config.json` empty so T3 Code keeps Antigravity eligible for text generation; inside T3 Code it receives `agent-workspace-linux` from `t3code`'s `settings.json`.)
+- `pi-coding-agent` and `t3code`: register the MCP server as `agent-workspace-linux mcp`. `pi-coding-agent` hides the workspace browser tools (`workspace_open_browser`, `workspace_browser_*`) and loads tools on demand via codemode; `claude` keeps matching `permissions.deny` rules in `~/.claude/settings.json` for sessions launched by T3 Code while leaving `~/.claude.json` `mcpServers` empty; `antigravity` keeps `~/.gemini/config/mcp_config.json` empty so T3 Code keeps it eligible for text generation.
 - `niri`: a window rule keeps the viewer (`agent-workspace-linux-viewer`) from taking focus when a workspace starts.
 
 These registrations are in shared packages, so a macOS host also gets them, and its agents report the server as failing to start.
