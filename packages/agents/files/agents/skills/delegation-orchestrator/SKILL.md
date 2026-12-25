@@ -40,7 +40,7 @@ Review/fix loops stop at the first good stopping point: acceptance met, remainin
 
 ## Model and Rung Selection
 
-The key idea is that the orchestrator uses a strong model while delegating work to a `(model, effort)` cell that clears the task's capability rung without overspending, except for an advisor or final review which starts at `peak`.
+The key idea is that the orchestrator uses a strong model while delegating work to a `(model, effort)` cell that clears the task's capability rung without overspending, except for an advisor or high-stakes final review, which starts at `peak`.
 
 Pick the capability rung per role and resolve it to a `(model, effort)` matrix cell using the resolution order in `~/.agents/docs/subagent-routing.md`.
 
