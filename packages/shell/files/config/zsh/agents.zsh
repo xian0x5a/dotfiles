@@ -375,7 +375,12 @@ claude-lean() {
 }
 
 claudex() {
-  ANTHROPIC_BASE_URL="https://cliproxyapi.service.xianzzz.com" \
+  if [[ -z "${SERVICES_DOMAIN:-}" ]]; then
+    print -u2 -- "claudex: SERVICES_DOMAIN is not set (configure vars.services.domain in dotman local.toml)"
+    return 1
+  fi
+
+  ANTHROPIC_BASE_URL="https://cliproxyapi.${SERVICES_DOMAIN}" \
   ANTHROPIC_AUTH_TOKEN="local-cliproxyapi" \
   CLAUDE_CODE_MAX_CONTEXT_TOKENS=272000 \
   CLAUDE_CODE_AUTO_COMPACT_WINDOW=272000 \

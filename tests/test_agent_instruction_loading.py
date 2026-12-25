@@ -165,4 +165,4 @@ def test_zsh_uses_normal_codex_resolution_without_expansion_helper() -> None:
 def test_claudex_uses_the_cross_device_https_endpoint() -> None:
     agents_zsh = (REPO_ROOT / "packages/shell/files/config/zsh/agents.zsh").read_text()
 
-    assert 'ANTHROPIC_BASE_URL="https://cliproxyapi.service.xianzzz.com"' in agents_zsh
+    assert 'ANTHROPIC_BASE_URL="https://cliproxyapi.${SERVICES_DOMAIN}"' in agents_zsh

@@ -12,7 +12,7 @@ For service setup and operations, see `services/cli-proxy-api/README.md` in the 
 
 ## Launcher policy
 
-`claudex` uses `https://cliproxyapi.service.xianzzz.com` so the same launcher works across trusted devices. Caddy accepts client API requests only from LAN and Tailscale source addresses.
+`claudex` uses `https://cliproxyapi.${SERVICES_DOMAIN}` (exported from `~/.profile` via `vars.services.domain` in dotman's private `local.toml`) so the same launcher works across trusted devices without hardcoding a private domain in the public repo. Caddy accepts client API requests only from LAN and Tailscale source addresses.
 
 Claude Code model tiers map directly:
 

@@ -24,8 +24,9 @@ OAuth tokens (`mcp-auth.json`) and the server log (`mcp.log*`) stay untracked.
 
 ## Local models
 
-`models.json` adds the `llama-swap` provider: the home server's llama-swap
-(`services` repo), reachable on the LAN at `llama.service.xianzzz.com`. The
+`models.json` adds the `llama-swap` provider when `vars.services.domain` is set
+in dotman's private `local.toml`: the home server's llama-swap (`services` repo),
+reachable on the LAN at `llama.<vars.services.domain>`. The
 `apiKey` is a placeholder; Pi hides a provider without one, and llama-swap ignores it.
 
 `qwen4-35b` choices that the JSON cannot explain:

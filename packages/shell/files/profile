@@ -19,3 +19,6 @@ export SUDO_ASKPASS="$HOME/bin/askpass-macos"
 {% elif os == "linux" %}
 export SUDO_ASKPASS="$HOME/bin/askpass-gui"
 {% endif %}
+{% if vars.services is defined and vars.services.domain %}
+export SERVICES_DOMAIN="{{ vars.services.domain }}"
+{% endif %}

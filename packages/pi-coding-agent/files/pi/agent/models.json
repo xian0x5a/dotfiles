@@ -1,9 +1,10 @@
 {
   "$schema": "https://pi.dev/schemas/models.schema.json",
   "providers": {
+{% if vars.services is defined and vars.services.domain %}
     "llama-swap": {
       "name": "llama-swap",
-      "baseUrl": "https://llama.service.xianzzz.com/v1",
+      "baseUrl": "https://llama.{{ vars.services.domain }}/v1",
       "api": "openai-completions",
       "apiKey": "unused",
       "models": [
@@ -28,5 +29,6 @@
         }
       ]
     }
+{% endif %}
   }
 }

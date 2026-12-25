@@ -64,15 +64,17 @@
       "usageAccess": "allowed"
     }
   },
+{% if vars.services is defined and vars.services.domain %}
   "textGenerators": {
     "llama-swap": {
       "kind": "openaiCompatible",
       "label": "llama-swap",
-      "baseUrl": "https://llama.service.xianzzz.com/v1",
+      "baseUrl": "https://llama.{{ vars.services.domain }}/v1",
       "apiKey": "",
       "enabled": true
     }
   },
+{% endif %}
   "mcpServers": {
     "agent-workspace-linux": {
       "enabled": true,
