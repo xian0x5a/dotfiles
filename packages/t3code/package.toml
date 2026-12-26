@@ -13,11 +13,13 @@ client_settings_selectors = [
   "voiceMicrophones",
 ]
 # The legacy-migration marker, per-project overrides keyed by locally generated
-# project ids, and device onboarding/hosts are per-machine state. Favorites,
-# provider model preferences, and the default and text-generation model picks
-# churn with day-to-day model choice.
+# project ids, device onboarding/hosts, and provider instances (which need
+# per-machine logins and setups) are per-machine state. Favorites, provider
+# model preferences, and the default and text-generation model picks churn with
+# day-to-day model choice.
 server_settings_selectors = [
   "favorites",
+  "providerInstances",
   "providerModelPreferences",
   "defaultModelSelection",
   "textGenerationModelSelection",

@@ -19,51 +19,6 @@
   "promptSuggestionsEnabled": false,
   "mcpGatewayEnabled": true,
   "sidebarAutoSettleOnMerge": false,
-  "providerInstances": {
-    "pi": {
-      "driver": "pi",
-      "displayName": "Pi",
-      "enabled": true,
-      "usageAccess": "allowed"
-    },
-    "dsh": {
-      "driver": "acpRegistry",
-      "displayName": "DeepSeek Harness",
-      "enabled": false,
-      "config": {
-        "source": "local",
-        "commandPath": "dsh",
-        "commandArgs": [
-          "--profile",
-          "acp"
-        ]
-      }
-    },
-    "codex": {
-      "driver": "codex",
-      "enabled": false
-    },
-    "claudeLean": {
-      "driver": "claudeAgent",
-      "displayName": "LeanClaude",
-      "enabled": false,
-      "usageAccess": "allowed",
-      "config": {
-        "launchArgs": "--system-prompt-file __USER_HOME__/.claude/system-prompt.md"
-      }
-    },
-    "antigravity": {
-      "driver": "antigravity",
-      "displayName": "Antigravity",
-      "enabled": true,
-      "usageAccess": "allowed"
-    },
-    "claudeAgent": {
-      "driver": "claudeAgent",
-      "enabled": false,
-      "usageAccess": "allowed"
-    }
-  },
 {% if vars.services is defined and vars.services.domain %}
   "textGenerators": {
     "llama-swap": {
