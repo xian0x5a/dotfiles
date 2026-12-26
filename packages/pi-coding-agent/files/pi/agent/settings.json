@@ -6,7 +6,8 @@
   "enabledModels": [
     "deepseek/deepseek-v4-pro",
     "deepseek/deepseek-flash",
-    "llama-swap/qwen4-35b"
+    "llama-swap/qwen4-35b",
+    "llama-swap/cpu-aux"
   ],
   "theme": "system",
   "compaction": {
@@ -29,5 +30,6 @@
   "fullscreenCopyOnSelect": false,
   "defaultTools": [
     "+codemode"
-  ]
+  ],
+  "radiusIntroShown": true
 }

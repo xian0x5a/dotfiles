@@ -1,5 +1,5 @@
 <?xml version="1.0" ?>
-<config>
+<config version="2">
   <paths>
     <path recursive="1">{{ vars.goldendict.dictionary_dir }}</path>
   </paths>
@@ -91,8 +91,9 @@
   <preferences>
     <interfaceLanguage/>
     <interfaceFont>Noto Sans</interfaceFont>
-    <interfaceFontSize_0>12</interfaceFontSize_0>
-    <enableInterfaceFont>0</enableInterfaceFont>
+    <interfaceFontSize_0>9</interfaceFontSize_0>
+    <enableInterfaceFontFamily>0</enableInterfaceFontFamily>
+    <enableInterfaceFontSize>0</enableInterfaceFontSize>
     <customFonts monospace="DejaVu Sans Mono" sans-serif="DejaVu Sans" serif="DejaVu Serif" standard="DejaVu Serif"/>
     <useFallbackFonts>1</useFallbackFonts>
     <displayStyle>classic</displayStyle>
@@ -126,6 +127,7 @@
     <ignoreOwnClipboardChanges>0</ignoreOwnClipboardChanges>
     <scanToMainWindow>0</scanToMainWindow>
     <ignoreDiacritics>0</ignoreDiacritics>
+    <searchMode>prefix</searchMode>
     <ignorePunctuation>1</ignorePunctuation>
     <sessionCollapse>0</sessionCollapse>
     <trackClipboardScan>0</trackClipboardScan>
@@ -186,6 +188,7 @@
   </preferences>
   <pinPopupWindow>0</pinPopupWindow>
   <popupWindowAlwaysOnTop>0</popupWindowAlwaysOnTop>
+  <dockWidgetSizes/>
   <showingDictBarNames>0</showingDictBarNames>
   <usingToolbarsIconSize>1</usingToolbarsIconSize>
   <maxHeadwordSize>256</maxHeadwordSize>

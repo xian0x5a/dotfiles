@@ -26,6 +26,14 @@
           },
           "contextWindow": 204800,
           "maxTokens": 32768
+        },
+        {
+          "id": "cpu-aux",
+          "name": "MiniCPM5 15B-A2.5B (CPU aux)",
+          "reasoning": false,
+          "input": ["text"],
+          "contextWindow": 64000,
+          "maxTokens": 16384
         }
       ]
     }
