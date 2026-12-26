@@ -78,7 +78,6 @@
   "sidebarThreadSortOrder": "updated_at",
   "timestampFormat": "locale",
   "voiceMicrophone": "",
-  "voiceMicrophones": [],
   "voiceShortcutMode": "auto",
   "readAloud": {
     "provider": "off",
