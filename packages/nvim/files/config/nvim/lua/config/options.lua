@@ -5,6 +5,9 @@
 
 vim.opt.wrap = true
 vim.opt.mousescroll = "ver:1,hor:6"
+-- Disable format-on-save so saving as $EDITOR (e.g. dotman Jinja templates)
+-- writes exact buffer contents; format manually with <leader>cf when needed.
+vim.g.autoformat = false
 
 -- Configure clipboard to only sync yanks, not deletions
 vim.opt.clipboard = ""  -- Disable automatic clipboard sync
