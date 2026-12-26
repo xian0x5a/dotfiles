@@ -68,7 +68,7 @@
   "textGenerators": {
     "llama-swap": {
       "kind": "openaiCompatible",
-      "label": "llama-swap",
+      "label": "llama",
       "baseUrl": "https://llama.{{ vars.services.domain }}/v1",
       "apiKey": "",
       "enabled": true
